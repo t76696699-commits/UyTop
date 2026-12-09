@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UyTop — Uy sotuv, ijara va aqlli tanlov platformasi</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <style>
+        :root {
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --primary: #16a34a;
+            --primary-hover: #15803d;
+            --accent: #facc15;
+            --badge-sale: #dcfce7;
+            --badge-sale-text: #166534;
+            --badge-rent: #fef9c3;
+            --badge-rent-text: #854d0e;
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        body.dark-theme {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary: #22c55e;
+            --primary-hover: #16a34a;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            transition: background 0.25s, color 0.25s;
+        }
+
+        .container {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+
+        .navbar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 10px 0;
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .logo img {
+            height: 42px;
+            width: auto;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .main-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .compare-nav-btn {
+            border-color: #f59e0b;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 9px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            background: var(--accent);
+            color: #111827;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .search-hero {
+            padding: 24px 0 14px;
+        }
+
+        .search-hero h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .filter-card {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 18px 0 14px;
+        }
+
+        .badge-count {
+            background: var(--card-bg);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 22px;
+            padding-bottom: 50px;
+        }
+
+        .prop-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .prop-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-img-wrap {
+            position: relative;
+            height: 220px;
+        }
+
+        .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .deal-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .deal-sale {
+            background: var(--badge-sale);
+            color: var(--badge-sale-text);
+        }
+
+        .deal-rent {
+            background: var(--badge-rent);
+            color: var(--badge-rent-text);
+        }
+
+        .status-badge {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-price {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .card-meta {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .km-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .km-pill {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card-actions {
+            margin-top: auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-detail {
+            flex: 1;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-compare {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-compare.selected {
+            background: #f59e0b;
+            color: #fff;
+            border-color: #f59e0b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            z-index: 999;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            margin: 15px auto;
+            padding: 24px;
+            border-radius: 18px;
+            position: relative;
+            max-width: 1020px;
+        }
+
+        .modal-fullscreen {
+            max-width: 1200px;
+        }
+
+        .modal-medium {
+            max-width: 720px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 14px;
+            right: 20px;
+            font-size: 30px;
+            background: none;
+            border: none;
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .map-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .close-modal-inline {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 12px;
+            margin: 14px 0;
+        }
+
+        .gallery-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--bg);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 155px;
+            object-fit: cover;
+        }
+
+        .gallery-item span {
+            display: block;
+            padding: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .blueprint-box {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 18px;
+            border-radius: 14px;
+            margin: 16px 0;
+            border: 2px solid #38bdf8;
+        }
+
+        .blueprint-box h4 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .blueprint-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 8px;
+            background: #1e293b;
+            padding: 14px;
+            border: 2px dashed #38bdf8;
+            border-radius: 10px;
+        }
+
+        .bp-room {
+            border: 2px solid #7dd3fc;
+            background: rgba(56, 189, 248, 0.12);
+            padding: 14px 8px;
+            text-align: center;
+            border-radius: 6px;
+        }
+
+        .bp-room strong {
+            display: block;
+            font-size: 13px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .bp-room span {
+            font-size: 13px;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .info-boxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .info-box {
+            background: var(--bg);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .info-box h4 {
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .info-box ul {
+            padding-left: 18px;
+            line-height: 1.7;
+        }
+
+        /* CHEGIRMA SO'RASH PANELI */
+        .discount-box {
+            background: #fefce8;
+            border: 2px solid #facc15;
+            color: #713f12;
+            padding: 16px;
+            border-radius: 14px;
+            margin-top: 16px;
+        }
+
+        .discount-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .discount-form input {
+            flex: 1;
+            min-width: 180px;
+            background: #fff;
+            color: #111;
+        }
+
+        .discount-btn {
+            background: #eab308;
+            color: #111827;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .compare-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .ai-score-card {
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .score-circle {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            font-size: 26px;
+            font-weight: 800;
+            padding: 12px 20px;
+            border-radius: 14px;
+            margin: 10px 0;
+        }
+
+        .verdict-banner {
+            background: #dcfce7;
+            color: #14532d;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 17px;
+            margin-top: 16px;
+            border: 1px solid #86efac;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 16px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="light-theme">
+
+<header class="navbar">
+    <div class="container nav-inner">
+        <a href="#" class="logo" onclick="switchTab('all', 'all')">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="UyTop Logo"
+                 onerror="this.style.display='none'">
+            <span class="logo-text">UyTop</span>
+        </a>
+
+        <nav class="main-tabs">
+            <button class="tab-btn active" id="tab-all" onclick="switchTab('all', 'all')">Barchasi (130)</button>
+            <button class="tab-btn" id="tab-sale" onclick="switchTab('sale', 'all')">🔑 Sotib olish</button>
+            <button class="tab-btn" id="tab-rent" onclick="switchTab('rent', 'all')">📅 Ijara</button>
+            <button class="tab-btn" id="tab-ipoteka" onclick="switchTab('sale', 'ipoteka')">🏦 Kredit / Ipoteka</button>
+            <button class="tab-btn" id="tab-qurilmoqda" onclick="switchTab('sale', 'qurilmoqda')">🏗️ Bitmagan uylar
+            </button>
+            <button class="tab-btn" id="tab-map" onclick="openFullMapModal()">🗺️ Xarita</button>
+            <button class="tab-btn compare-nav-btn" id="tab-compare" onclick="openCompareModal()">
+                ⚖️ AI Taqqoslov (<span id="compare-count">0</span>/2)
+            </button>
+        </nav>
+
+        <div class="nav-actions">
+            <button class="theme-btn" id="theme-toggle" onclick="toggleTheme()">🌙 Tungi</button>
+            <button class="add-btn" onclick="openAddModal()">+ E'lon berish</button>
+        </div>
+    </div>
+</header>
+
+<section class="search-hero">
+    <div class="container">
+        <h1>O‘zingizga mos uyni oson toping</h1>
+        <p class="subtitle">Har bir xona (vanna, hojatxona, balkon, kirish xonasi, lift), tepadan planirovka, aniq
+            manzil va chegirma so‘rash</p>
+
+        <div class="filter-card">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Tuman</label>
+                    <select id="filter-district" onchange="loadProperties()">
+                        <option value="all">Barcha tumanlar (Toshkent)</option>
+                        <option value="Yunusobod">Yunusobod</option>
+                        <option value="Shayxontohur">Shayxontohur</option>
+                        <option value="Chilonzor">Chilonzor</option>
+                        <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek</option>
+                        <option value="Uchtepa">Uchtepa</option>
+                        <option value="Sergeli">Sergeli</option>
+                        <option value="Mirobod">Mirobod</option>
+                        <option value="Yakkasaroy">Yakkasaroy</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Uy holati</label>
+                    <select id="filter-status" onchange="loadProperties()">
+                        <option value="all">Barcha uylar</option>
+                        <option value="tayyor">✅ Tayyor uy</option>
+                        <option value="ipoteka">🏦 Kredit / Ipoteka</option>
+                        <option value="qurilmoqda">🏗️ Bitmagan (Qurilayotgan)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Xonalar soni</label>
+                    <select id="filter-rooms" onchange="loadProperties()">
+                        <option value="all">Istalgan</option>
+                        <option value="1">1 xona</option>
+                        <option value="2">2 xona</option>
+                        <option value="3">3 xona</option>
+                        <option value="4">4 xona</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>📍 Sizga muhim joygacha (km)</label>
+                    <select id="filter-poi" onchange="loadProperties()">
+                        <option value="">Tanlanmagan (avtomatik maktab/bog‘cha)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="container main-content">
+    <div class="section-header">
+        <h2 id="list-heading">Barcha tasdiqlangan e'lonlar</h2>
+        <span id="results-count" class="badge-count">0 ta uy topildi</span>
+    </div>
+
+    <div id="properties-grid" class="properties-grid"></div>
+</main>
+
+<!-- 1. UY BATAFSIL MODAL -->
+<div id="detail-modal" class="modal">
+    <div class="modal-content modal-large">
+        <button class="close-modal" onclick="closeModal('detail-modal')">&times;</button>
+        <div id="detail-body"></div>
+    </div>
+</div>
+
+<!-- 2. AI TAQQOSLASH MODAL -->
+<div id="compare-modal" class="modal">
+    <div class="modal-content modal-large">
+        <button class="close-modal" onclick="closeModal('compare-modal')">&times;</button>
+        <h2>⚖️ AI Aqlli Taqqoslov (0 dan 100 gacha baholash)</h2>
+        <p class="modal-desc">Tanlangan 2 ta uyning narxi, xona o‘lchamlari, maktab/bog‘cha yaqinligi va sharoitlari
+            solishtirildi.</p>
+        <div id="compare-body"></div>
+    </div>
+</div>
+
+<!-- 3. HAQIQIY KATTA XARITA MODAL -->
+<div id="map-modal" class="modal">
+    <div class="modal-content modal-fullscreen">
+        <div class="map-modal-header">
+            <h3>🗺️ Toshkent bo‘yicha barcha uylar xaritasi</h3>
+            <button class="close-modal-inline" onclick="closeModal('map-modal')">Yopish ✕</button>
+        </div>
+        <div id="full-leaflet-map" style="height: 80vh; width: 100%; border-radius: 12px;"></div>
+    </div>
+</div>
+
+<!-- 4. E'LON BERISH MODAL -->
+<div id="add-modal" class="modal">
+    <div class="modal-content modal-medium">
+        <button class="close-modal" onclick="closeModal('add-modal')">&times;</button>
+        <h2>➕ O‘z uyingizni sotuv yoki ijaraga joylang</h2>
+        <form id="add-property-form" onsubmit="submitProperty(event)">
+            <div class="form-grid">
+                <div>
+                    <label>Bo‘lim *</label>
+                    <select id="new-deal-type" required>
+                        <option value="sale">Sotiladi</option>
+                        <option value="rent">Ijaraga beriladi</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Uy holati *</label>
+                    <select id="new-build-status" required>
+                        <option value="tayyor">Tayyor uy</option>
+                        <option value="ipoteka">Kredit / Ipotekaga mos</option>
+                        <option value="qurilmoqda">Bitmagan (Qurilayotgan)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Sarlavha *</label>
+                    <input type="text" id="new-title" placeholder="Masalan: Chilonzorda 3 xonali kvartira" required>
+                </div>
+                <div>
+                    <label>Tuman *</label>
+                    <select id="new-district" required>
+                        <option value="Yunusobod">Yunusobod</option>
+                        <option value="Shayxontohur">Shayxontohur</option>
+                        <option value="Chilonzor">Chilonzor</option>
+                        <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek</option>
+                        <option value="Uchtepa">Uchtepa</option>
+                        <option value="Sergeli">Sergeli</option>
+                        <option value="Mirobod">Mirobod</option>
+                        <option value="Yakkasaroy">Yakkasaroy</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Narxi (USD $) *</label>
+                    <input type="number" id="new-price" placeholder="Masalan: 85000" required>
+                </div>
+                <div>
+                    <label>Xonalar soni *</label>
+                    <input type="number" id="new-rooms" value="2" min="1" max="15" required>
+                </div>
+                <div>
+                    <label>Umumiy maydon (m²) *</label>
+                    <input type="number" id="new-area" placeholder="68" required>
+                </div>
+                <div>
+                    <label>Nechanchi qavat / Jami qavat *</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="number" id="new-floor" placeholder="4" value="4" required>
+                        <input type="number" id="new-total-floors" placeholder="9" value="9" required>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <label>Aniq manzil va xonadon raqami *</label>
+                <input type="text" id="new-address" placeholder="Ko‘cha nomi, uy va xonadon raqami" required>
+            </div>
+
+            <div style="margin-top:12px;">
+                <label>📸 Barcha xona rasmlarini yuklang (tashqi ko‘rinish, zal, yotoqxona, oshxona, vanna, balkon, lift)
+                    *</label>
+                <input type="file" id="new-photos" accept="image/*" multiple required>
+            </div>
+
+            <div style="margin-top:12px;">
+                <label>📐 Xonalar o‘lchami (tepadan chizma uchun)</label>
+                <input type="text" id="new-room-dims"
+                       placeholder="Zal 22 m², Yotoqxona 16 m², Oshxona 12 m², Vanna 6 m², Balkon 5 m²">
+            </div>
+
+            <div style="margin-top:12px;">
+                <label>📍 Xaritadan uyingiz ustiga bosing (Aniq lokatsiya) *</label>
+                <div id="picker-map"
+                     style="height: 200px; border-radius: 10px; margin-top:6px; border:1px solid #ccc;"></div>
+                <small id="picked-coords-text" style="color:#16a34a; font-weight:600;">Tanlangan koordinata: 41.3111,
+                    69.2797</small>
+                <input type="hidden" id="new-lat" value="41.3111">
+                <input type="hidden" id="new-lng" value="69.2797">
+            </div>
+
+            <div style="margin-top:12px;">
+                <label>Uyda qoldiriladigan buyumlar</label>
+                <input type="text" id="new-items" placeholder="Konditsioner, Kir yuvish mashinasi, Oshxona mebeli">
+            </div>
+
+            <div style="margin-top:12px;">
+                <label>Ismingiz va telefon raqamingiz *</label>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="new-owner-name" placeholder="Ismingiz" required>
+                    <input type="text" id="new-phone" value="+998 90 " required>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">E'lonni saytga joylash</button>
+        </form>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let currentDealType = 'all';
+    let allProperties = [];
+    let allPois = [];
+    let compareIds = [];
+    let fullMapInstance = null;
+    let detailMapInstance = null;
+    let pickerMapInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadPois();
+        await loadProperties();
+    });
+
+    async function loadPois() {
+        const res = await fetch('/api/pois');
+        allPois = await res.json();
+        const select = document.getElementById('filter-poi');
+        allPois.forEach((poi, idx) => {
+            const opt = document.createElement('option');
+            opt.value = idx;
+            opt.textContent = `${poi.name} (${poi.type.toUpperCase()})`;
+            select.appendChild(opt);
+        });
+    }
+
+    function switchTab(dealType, buildStatus) {
+        currentDealType = dealType;
+        document.getElementById('filter-status').value = buildStatus;
+
+        document.querySelectorAll('.main-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+        if (buildStatus === 'ipoteka') document.getElementById('tab-ipoteka').classList.add('active');
+        else if (buildStatus === 'qurilmoqda') document.getElementById('tab-qurilmoqda').classList.add('active');
+        else document.getElementById(`tab-${dealType}`).classList.add('active');
+
+        const heading = document.getElementById('list-heading');
+        if (buildStatus === 'ipoteka') heading.textContent = '🏦 Kredit va ipotekaga beriladigan uylar';
+        else if (buildStatus === 'qurilmoqda') heading.textContent = '🏗️ Hali qurib bitkazilmagan (Karobka) uylar';
+        else if (dealType === 'sale') heading.textContent = '🔑 Sotiladigan uylar va kvartiralar';
+        else if (dealType === 'rent') heading.textContent = '📅 Ijaraga beriladigan uylar';
+        else heading.textContent = 'Barcha tasdiqlangan e\'lonlar';
+
+        loadProperties();
+    }
+
+    async function loadProperties() {
+        const district = document.getElementById('filter-district').value;
+        const status = document.getElementById('filter-status').value;
+        const rooms = document.getElementById('filter-rooms').value;
+        const poiIdx = document.getElementById('filter-poi').value;
+
+        let url = `/api/properties?deal_type=${currentDealType}&district=${encodeURIComponent(district)}&build_status=${status}&rooms=${rooms}`;
+
+        if (poiIdx !== '') {
+            const poi = allPois[parseInt(poiIdx)];
+            url += `&target_lat=${poi.lat}&target_lng=${poi.lng}`;
+        }
+
+        const res = await fetch(url);
+        allProperties = await res.json();
+        renderProperties(allProperties);
+    }
+
+    function getStatusLabel(status) {
+        if (status === 'qurilmoqda') return '🏗️ Bitmagan (Bo‘lib to‘lash)';
+        if (status === 'ipoteka') return '🏦 Kredit / Ipoteka';
+        return '✅ Tayyor uy';
+    }
+
+    function renderProperties(list) {
+        const grid = document.getElementById('properties-grid');
+        document.getElementById('results-count').textContent = `${list.length} ta uy topildi`;
+
+        if (list.length === 0) {
+            grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px; font-size:18px;">Tanlangan filtr bo‘yicha uylar topilmadi.</p>`;
+            return;
+        }
+
+        grid.innerHTML = list.map(p => {
+            const isSelected = compareIds.includes(p.id);
+            const priceText = p.deal_type === 'rent' ? `$${p.price} / oy` : `$${p.price.toLocaleString()}`;
+            const dealLabel = p.deal_type === 'rent' ? 'Ijara' : 'Sotuv';
+            const dealClass = p.deal_type === 'rent' ? 'deal-rent' : 'deal-sale';
+
+            const customKmBadge = p.custom_km !== null
+                ? `<span class="km-pill" style="background:#dcfce7; color:#166534;">📍 Tanlangan joygacha: ${p.custom_km} km</span>`
+                : '';
+
+            return `
+                <div class="prop-card" onclick="openDetailModal(${p.id})">
+                    <div class="card-img-wrap">
+                        <img src="${p.main_image}" alt="${p.title}">
+                        <span class="deal-badge ${dealClass}">${dealLabel}</span>
+                        <span class="status-badge">${getStatusLabel(p.build_status)}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-price">${priceText}</div>
+                        <div class="card-title">${p.title}</div>
+                        <div class="card-meta">${p.district} • ${p.rooms} xona • ${p.area} m² • <b>${p.floor}/${p.total_floors}-qavat</b></div>
+
+                        <div class="km-pills">
+                            ${customKmBadge}
+                            <span class="km-pill">🏫 Maktab: ${p.nearby.maktab.km} km</span>
+                            <span class="km-pill">🧸 Bog‘cha: ${p.nearby.bogcha.km} km</span>
+                            <span class="km-pill">🛒 Do‘kon: ${p.nearby.dokon.km} km</span>
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="btn-detail" onclick="event.stopPropagation(); openDetailModal(${p.id})">Ichiga kirish (8 ta rasm va xarita)</button>
+                            <button class="btn-compare ${isSelected ? 'selected' : ''}" onclick="event.stopPropagation(); toggleCompare(${p.id})">
+                                ${isSelected ? '✓ Tanlandi' : '⚖️ Solishtir'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                `;
+        }).join('');
+    }
+
+    function openDetailModal(id) {
+        const p = allProperties.find(item => item.id === id);
+        if (!p) return;
+
+        const priceText = p.deal_type === 'rent' ? `$${p.price} / oy` : `$${p.price.toLocaleString()}`;
+
+        const roomsHtml = p.room_images.map(r => `
+                <div class="gallery-item">
+                    <img src="${r.url}" alt="${r.name}">
+                    <span>${r.name}</span>
+                </div>
+            `).join('');
+
+        const blueprintRoomsHtml = p.room_dimensions.map(d => `
+                <div class="bp-room">
+                    <strong>${d.room}</strong>
+                    <span>${d.size}</span>
+                </div>
+            `).join('');
+
+        const dimsHtml = p.room_dimensions.map(d => `<li><strong>${d.room}:</strong> ${d.size}</li>`).join('');
+        const itemsHtml = p.included_items.map(i => `<li>✔️ ${i}</li>`).join('');
+
+        const body = document.getElementById('detail-body');
+        body.innerHTML = `
+                <h2>${p.title} — <span style="color:var(--primary);">${priceText}</span></h2>
+                <p style="color:var(--text-muted); margin:6px 0 14px;">
+                    📍 <b>Manzil:</b> ${p.address} | 🏢 <b>Qavat:</b> ${p.floor}-qavat (jami ${p.total_floors} qavat) | 💳 ${p.installment_info}
+                </p>
+
+                <h3>📸 Har bir xona va qism rasmlari (Tashqi ko‘rinish, Kirish xonasi, Zal, Yotoqxona, Oshxona, Vanna/Hojatxona, Balkon, Lift)</h3>
+                <div class="gallery-grid">
+                    <div class="gallery-item">
+                        <img src="${p.exterior_image}" alt="Tashqi ko'rinish">
+                        <span>🏢 Uy tashqarisidan ko‘rinishi</span>
+                    </div>
+                    ${roomsHtml}
+                </div>
+
+                <!-- TEPADAN XONALAR JOYLASHUVI -->
+                <div class="blueprint-box">
+                    <h4>📐 Tepadan xonalar joylashuvi (Planirovka) — Umumiy maydon: ${p.area} m² (${p.rooms} xona)</h4>
+                    <div class="blueprint-layout">
+                        ${blueprintRoomsHtml}
+                    </div>
+                </div>
+
+                <!-- NARXDAN CHEGIRMA SO'RASH BO'LIMI -->
+                <div class="discount-box">
+                    <h4>💰 Narxdan chegirma so‘rash (Savdolashish)</h4>
+                    <p>Hozirgi narxi: <b>${priceText}</b>. O‘zingizga ma'qul narxni yozing, uy egasiga to‘g‘ridan-to‘g‘ri yuboriladi:</p>
+                    <form class="discount-form" onsubmit="sendDiscountOffer(event, ${p.id})">
+                        <input type="number" id="offer-price-${p.id}" placeholder="Taklif narxingiz ($)" required>
+                        <input type="text" id="offer-phone-${p.id}" placeholder="Telefon raqamingiz (+998...)" required>
+                        <button type="submit" class="discount-btn">Chegirma so‘rash</button>
+                    </form>
+                    <p id="discount-result-${p.id}" style="margin-top:8px; font-weight:700; color:#15803d;"></p>
+                </div>
+
+                <div class="info-boxes">
+                    <div class="info-box">
+                        <h4>📏 Xona maydonlari</h4>
+                        <ul>${dimsHtml}</ul>
+                    </div>
+                    <div class="info-box">
+                        <h4>🛋️ Uyda qoldiriladigan buyumlar</h4>
+                        <ul>${itemsHtml}</ul>
+                    </div>
+                    <div class="info-box">
+                        <h4>🧭 Yaqin ob'ektlargacha aniq masofa</h4>
+                        <ul>
+                            <li>🏫 <strong>Maktab (${p.nearby.maktab.name}):</strong> ${p.nearby.maktab.km} km</li>
+                            <li>🧸 <strong>Bog‘cha (${p.nearby.bogcha.name}):</strong> ${p.nearby.bogcha.km} km</li>
+                            <li>🛒 <strong>Do‘kon/Bozor (${p.nearby.dokon.name}):</strong> ${p.nearby.dokon.km} km</li>
+                            <li>🏭 <strong>Zavod/Korxona (${p.nearby.zavod.name}):</strong> ${p.nearby.zavod.km} km</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="margin: 16px 0;">
+                    <h4>🗺️ Uyning haqiqiy xaritadagi aniq lokatsiyasi</h4>
+                    <div id="detail-leaflet-map" style="height: 280px; border-radius: 12px; margin-top: 8px;"></div>
+                </div>
+
+                <div style="background:var(--bg); padding:16px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <strong>👤 ${p.owner_name}</strong> (Tasdiqlangan uy egasi)<br>
+                        <span>${p.description}</span>
+                    </div>
+                    <a href="tel:${p.owner_phone}" style="background:var(--primary); color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:700;">
+                        📞 Qo‘ng‘iroq qilish: ${p.owner_phone}
+                    </a>
+                </div>
+            `;
+
+        document.getElementById('detail-modal').style.display = 'block';
+
+        setTimeout(() => {
+            if (detailMapInstance) detailMapInstance.remove();
+            detailMapInstance = L.map('detail-leaflet-map').setView([p.lat, p.lng], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(detailMapInstance);
+            L.marker([p.lat, p.lng]).addTo(detailMapInstance)
+                .bindPopup(`<b>${p.title}</b><br>${p.address}`).openPopup();
+        }, 150);
+    }
+
+    async function sendDiscountOffer(e, propId) {
+        e.preventDefault();
+        const offerPrice = document.getElementById(`offer-price-${propId}`).value;
+        const buyerPhone = document.getElementById(`offer-phone-${propId}`).value;
+
+        const res = await fetch('/api/discount-request', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({property_id: propId, offer_price: offerPrice, buyer_phone: buyerPhone})
+        });
+        const data = await res.json();
+        document.getElementById(`discount-result-${propId}`).textContent = "✅ " + data.message;
+    }
+
+    function toggleCompare(id) {
+        if (compareIds.includes(id)) {
+            compareIds = compareIds.filter(item => item !== id);
+        } else {
+            if (compareIds.length >= 2) compareIds.shift();
+            compareIds.push(id);
+        }
+        document.getElementById('compare-count').textContent = compareIds.length;
+        renderProperties(allProperties);
+
+        if (compareIds.length === 2) openCompareModal();
+    }
+
+    async function openCompareModal() {
+        if (compareIds.length < 2) {
+            alert("Iltimos, avval ro‘yxatdan 2 ta uyda «⚖️ Solishtir» tugmasini bosing!");
+            return;
+        }
+
+        const poiIdx = document.getElementById('filter-poi').value;
+        let payload = {ids: compareIds};
+        if (poiIdx !== '') {
+            payload.target_lat = allPois[parseInt(poiIdx)].lat;
+            payload.target_lng = allPois[parseInt(poiIdx)].lng;
+        }
+
+        const res = await fetch('/api/ai-compare', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        document.getElementById('compare-body').innerHTML = `
+                <div class="verdict-banner">${result.verdict}</div>
+                <div class="compare-grid">
+                    ${renderAiCard(result.house1)}
+                    ${renderAiCard(result.house2)}
+                </div>
+            `;
+        document.getElementById('compare-modal').style.display = 'block';
+    }
+
+    function renderAiCard(h) {
+        const p = h.data;
+        const priceText = p.deal_type === 'rent' ? `$${p.price}/oy` : `$${p.price.toLocaleString()}`;
+        return `
+                <div class="ai-score-card">
+                    <img src="${p.main_image}" style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
+                    <div class="score-circle">AI Ball: ${h.score} / 100</div>
+                    <h3>${p.title}</h3>
+                    <p style="font-size:20px; font-weight:800; color:var(--primary); margin:6px 0;">${priceText} ($${p.price_per_sqm}/m²)</p>
+                    <p>📐 ${p.rooms} xona • ${p.area} m² • ${p.floor}/${p.total_floors}-qavat</p>
+                    <p>🏫 Maktab: <b>${p.nearby.maktab.km} km</b> | 🧸 Bog‘cha: <b>${p.nearby.bogcha.km} km</b></p>
+                    <p>🛒 Do‘kon: <b>${p.nearby.dokon.km} km</b> | 🏭 Zavod: <b>${p.nearby.zavod.km} km</b></p>
+                    <h4 style="margin-top:12px;">AI Tahlil afzalliklari:</h4>
+                    <ul style="padding-left:18px; margin-top:6px; line-height:1.6;">
+                        ${h.reasons.map(r => `<li>✅ ${r}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+    }
+
+    function openFullMapModal() {
+        document.getElementById('map-modal').style.display = 'block';
+        setTimeout(() => {
+            if (fullMapInstance) fullMapInstance.remove();
+            fullMapInstance = L.map('full-leaflet-map').setView([41.3111, 69.2797], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap'
+            }).addTo(fullMapInstance);
+
+            allProperties.forEach(p => {
+                const priceText = p.deal_type === 'rent' ? `$${p.price}/oy` : `$${p.price.toLocaleString()}`;
+                L.marker([p.lat, p.lng]).addTo(fullMapInstance)
+                    .bindPopup(`
+                            <div style="width:200px;">
+                                <img src="${p.main_image}" style="width:100%; height:100px; object-fit:cover; border-radius:6px;">
+                                <b>${p.title}</b><br>
+                                <span style="color:#16a34a; font-weight:bold;">${priceText}</span><br>
+                                🏫 Maktab: ${p.nearby.maktab.km} km<br>
+                                <button onclick="closeModal('map-modal'); openDetailModal(${p.id})" style="margin-top:6px; width:100%; padding:5px; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer;">Ichiga kirish</button>
+                            </div>
+                        `);
+            });
+        }, 150);
+    }
+
+    function openAddModal() {
+        document.getElementById('add-modal').style.display = 'block';
+        setTimeout(() => {
+            if (pickerMapInstance) pickerMapInstance.remove();
+            pickerMapInstance = L.map('picker-map').setView([41.3111, 69.2797], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(pickerMapInstance);
+
+            let marker = L.marker([41.3111, 69.2797]).addTo(pickerMapInstance);
+            pickerMapInstance.on('click', (e) => {
+                const {lat, lng} = e.latlng;
+                marker.setLatLng([lat, lng]);
+                document.getElementById('new-lat').value = lat.toFixed(5);
+                document.getElementById('new-lng').value = lng.toFixed(5);
+                document.getElementById('picked-coords-text').textContent = `Tanlangan aniq lokatsiya: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+            });
+        }, 150);
+    }
+
+    function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function submitProperty(e) {
+        e.preventDefault();
+        const itemsRaw = document.getElementById('new-items').value;
+        const itemsList = itemsRaw ? itemsRaw.split(',').map(s => s.trim()) : ["Asosiy jihozlar"];
+
+        const roomLabels = ["🚪 Kirish xonasi", "🛋️ Mehmonxona", "🛏️ Yotoqxona", "🍳 Oshxona", "🚿 Vanna va hojatxona", "🌇 Balkon", "🛗 Lift"];
+        const photoInput = document.getElementById('new-photos');
+        let uploadedImages = [];
+        if (photoInput.files && photoInput.files.length > 0) {
+            for (let i = 0; i < photoInput.files.length; i++) {
+                const b64 = await fileToBase64(photoInput.files[i]);
+                uploadedImages.push({
+                    name: roomLabels[i] || `${i + 1}-xona rasmi`,
+                    url: b64
+                });
+            }
+        }
+
+        const dimsRaw = document.getElementById('new-room-dims').value;
+        let roomDims = [];
+        if (dimsRaw) {
+            roomDims = dimsRaw.split(',').map(part => {
+                const pieces = part.trim().split(' ');
+                return {room: pieces[0] || "Xona", size: pieces.slice(1).join(' ') || "15 m²"};
+            });
+        } else {
+            const totalArea = parseFloat(document.getElementById('new-area').value) || 60;
+            roomDims = [
+                {room: "Mehmonxona", size: `${Math.round(totalArea * 0.35)} m²`},
+                {room: "Yotoqxona", size: `${Math.round(totalArea * 0.25)} m²`},
+                {room: "Oshxona", size: `${Math.round(totalArea * 0.20)} m²`},
+                {room: "Vanna va balkon", size: `${Math.round(totalArea * 0.20)} m²`}
+            ];
+        }
+
+        const mainImg = uploadedImages.length > 0 ? uploadedImages[0].url : "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80";
+        const extImg = uploadedImages.length > 1 ? uploadedImages[1].url : mainImg;
+
+        const payload = {
+            deal_type: document.getElementById('new-deal-type').value,
+            build_status: document.getElementById('new-build-status').value,
+            title: document.getElementById('new-title').value,
+            district: document.getElementById('new-district').value,
+            price: document.getElementById('new-price').value,
+            rooms: document.getElementById('new-rooms').value,
+            area: document.getElementById('new-area').value,
+            floor: document.getElementById('new-floor').value,
+            total_floors: document.getElementById('new-total-floors').value,
+            address: document.getElementById('new-address').value,
+            lat: document.getElementById('new-lat').value,
+            lng: document.getElementById('new-lng').value,
+            main_image: mainImg,
+            exterior_image: extImg,
+            room_images: uploadedImages,
+            room_dimensions: roomDims,
+            included_items: itemsList,
+            owner_name: document.getElementById('new-owner-name').value || "Uy egasi",
+            owner_phone: document.getElementById('new-phone').value,
+            description: "Uy egasidan to‘g‘ridan-to‘g‘ri e'lon."
+        };
+
+        const res = await fetch('/api/properties', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            closeModal('add-modal');
+            document.getElementById('add-property-form').reset();
+            alert("E'loningiz barcha xona rasmlari va lokatsiyasi bilan joylandi!");
+            loadProperties();
+        }
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        document.getElementById('theme-toggle').textContent = isDark ? '☀️ Kunduzgi' : '🌙 Tungi';
+    }
+</script>
+</body>
+</html>
