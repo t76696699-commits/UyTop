@@ -1,1271 +1,1275 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UyTop — Uy sotuv, ijara va aqlli tanlov platformasi</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-
-    <style>
-        :root {
-            --bg: #f5f7fa;
-            --card-bg: #ffffff;
-            --text: #1e293b;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --primary: #16a34a;
-            --primary-hover: #15803d;
-            --accent: #facc15;
-            --badge-sale: #dcfce7;
-            --badge-sale-text: #166534;
-            --badge-rent: #fef9c3;
-            --badge-rent-text: #854d0e;
-            --shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-        }
-
-        body.dark-theme {
-            --bg: #0f172a;
-            --card-bg: #1e293b;
-            --text: #f1f5f9;
-            --text-muted: #94a3b8;
-            --border: #334155;
-            --primary: #22c55e;
-            --primary-hover: #16a34a;
-            --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg);
-            color: var(--text);
-            transition: background 0.25s, color 0.25s;
-        }
-
-        .container {
-            max-width: 1260px;
-            margin: 0 auto;
-            padding: 0 18px;
-        }
-
-        .navbar {
-            background: var(--card-bg);
-            border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            padding: 10px 0;
-        }
-
-        .nav-inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-            color: var(--text);
-            font-size: 24px;
-            font-weight: 800;
-        }
-
-        .logo img {
-            height: 42px;
-            width: auto;
-            border-radius: 8px;
-            object-fit: contain;
-        }
-
-        .main-tabs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .tab-btn {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 9px 15px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .tab-btn:hover, .tab-btn.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-
-        .compare-nav-btn {
-            border-color: #f59e0b;
-        }
-
-        .nav-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .theme-btn {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 9px 14px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .add-btn {
-            background: var(--accent);
-            color: #111827;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        .search-hero {
-            padding: 24px 0 14px;
-        }
-
-        .search-hero h1 {
-            font-size: 28px;
-            margin-bottom: 6px;
-        }
-
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 15px;
-            margin-bottom: 16px;
-        }
-
-        .filter-card {
-            background: var(--card-bg);
-            padding: 16px;
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-        }
-
-        .filter-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
-        }
-
-        .filter-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-        }
-
-        select, input {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: var(--bg);
-            color: var(--text);
-            font-size: 14px;
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 18px 0 14px;
-        }
-
-        .badge-count {
-            background: var(--card-bg);
-            padding: 6px 14px;
-            border-radius: 20px;
-            border: 1px solid var(--border);
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .properties-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-            gap: 22px;
-            padding-bottom: 50px;
-        }
-
-        .prop-card {
-            background: var(--card-bg);
-            border-radius: 16px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow);
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.2s, box-shadow 0.2s;
-            cursor: pointer;
-        }
-
-        .prop-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-        }
-
-        .card-img-wrap {
-            position: relative;
-            height: 220px;
-        }
-
-        .card-img-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .deal-badge {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            padding: 5px 12px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 13px;
-        }
-
-        .deal-sale {
-            background: var(--badge-sale);
-            color: var(--badge-sale-text);
-        }
-
-        .deal-rent {
-            background: var(--badge-rent);
-            color: var(--badge-rent-text);
-        }
-
-        .status-badge {
-            position: absolute;
-            bottom: 12px;
-            left: 12px;
-            background: rgba(15, 23, 42, 0.85);
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .card-body {
-            padding: 16px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .card-price {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 4px;
-        }
-
-        .card-title {
-            font-size: 16px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .card-meta {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 10px;
-        }
-
-        .km-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-
-        .km-pill {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .card-actions {
-            margin-top: auto;
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn-detail {
-            flex: 1;
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 10px;
-            border-radius: 10px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-compare {
-            background: var(--bg);
-            color: var(--text);
-            border: 1px solid var(--border);
-            padding: 10px 12px;
-            border-radius: 10px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        .btn-compare.selected {
-            background: #f59e0b;
-            color: #fff;
-            border-color: #f59e0b;
-        }
-
-        .modal {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.72);
-            z-index: 999;
-            overflow-y: auto;
-            padding: 20px;
-        }
-
-        .modal-content {
-            background: var(--card-bg);
-            margin: 15px auto;
-            padding: 24px;
-            border-radius: 18px;
-            position: relative;
-            max-width: 1020px;
-        }
-
-        .modal-fullscreen {
-            max-width: 1200px;
-        }
-
-        .modal-medium {
-            max-width: 720px;
-        }
-
-        .close-modal {
-            position: absolute;
-            top: 14px;
-            right: 20px;
-            font-size: 30px;
-            background: none;
-            border: none;
-            color: var(--text);
-            cursor: pointer;
-        }
-
-        .map-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .close-modal-inline {
-            background: #ef4444;
-            color: #fff;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        .gallery-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 12px;
-            margin: 14px 0;
-        }
-
-        .gallery-item {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-            background: var(--bg);
-        }
-
-        .gallery-item img {
-            width: 100%;
-            height: 155px;
-            object-fit: cover;
-        }
-
-        .gallery-item span {
-            display: block;
-            padding: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            text-align: center;
-        }
-
-        .blueprint-box {
-            background: #0f172a;
-            color: #e2e8f0;
-            padding: 18px;
-            border-radius: 14px;
-            margin: 16px 0;
-            border: 2px solid #38bdf8;
-        }
-
-        .blueprint-box h4 {
-            color: #38bdf8;
-            margin-bottom: 10px;
-            font-size: 16px;
-        }
-
-        .blueprint-layout {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-            gap: 8px;
-            background: #1e293b;
-            padding: 14px;
-            border: 2px dashed #38bdf8;
-            border-radius: 10px;
-        }
-
-        .bp-room {
-            border: 2px solid #7dd3fc;
-            background: rgba(56, 189, 248, 0.12);
-            padding: 14px 8px;
-            text-align: center;
-            border-radius: 6px;
-        }
-
-        .bp-room strong {
-            display: block;
-            font-size: 13px;
-            color: #fff;
-            margin-bottom: 4px;
-        }
-
-        .bp-room span {
-            font-size: 13px;
-            color: #38bdf8;
-            font-weight: 700;
-        }
-
-        .info-boxes {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
-            margin: 16px 0;
-        }
-
-        .info-box {
-            background: var(--bg);
-            padding: 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-        }
-
-        .info-box h4 {
-            margin-bottom: 8px;
-            color: var(--primary);
-        }
-
-        .info-box ul {
-            padding-left: 18px;
-            line-height: 1.7;
-        }
-
-        /* CHEGIRMA SO'RASH PANELI */
-        .discount-box {
-            background: #fefce8;
-            border: 2px solid #facc15;
-            color: #713f12;
-            padding: 16px;
-            border-radius: 14px;
-            margin-top: 16px;
-        }
-
-        .discount-form {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 10px;
-        }
-
-        .discount-form input {
-            flex: 1;
-            min-width: 180px;
-            background: #fff;
-            color: #111;
-        }
-
-        .discount-btn {
-            background: #eab308;
-            color: #111827;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-weight: 800;
-            cursor: pointer;
-        }
-
-        .compare-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-top: 16px;
-        }
-
-        @media (max-width: 768px) {
-            .compare-grid {
-                grid-template-columns: 1fr;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UyTop — Toshkentda uy sotib olish va ijara</title>
+
+  <!-- Favicon: static/images/logo.png -->
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
             }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          }
         }
+      }
+    }
+  </script>
 
-        .ai-score-card {
-            background: var(--bg);
-            border: 2px solid var(--border);
-            border-radius: 16px;
-            padding: 18px;
-        }
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-        .score-circle {
-            display: inline-block;
-            background: var(--primary);
-            color: #fff;
-            font-size: 26px;
-            font-weight: 800;
-            padding: 12px 20px;
-            border-radius: 14px;
-            margin: 10px 0;
-        }
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
 
-        .verdict-banner {
-            background: #dcfce7;
-            color: #14532d;
-            padding: 16px;
-            border-radius: 12px;
-            font-weight: 700;
-            font-size: 17px;
-            margin-top: 16px;
-            border: 1px solid #86efac;
-        }
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 12px;
-        }
+  <style>
+    body { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #263143; border-radius: 9999px; }
 
-        .submit-btn {
-            width: 100%;
-            margin-top: 16px;
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 12px;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-    </style>
+    /* Hero background matching reference */
+    .hero-gradient {
+      background: radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.14) 0%, transparent 50%),
+                  linear-gradient(135deg, #042119 0%, #062b21 55%, #041d17 100%);
+    }
+
+    /* Dark map tiles filter */
+    html.dark .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%);
+    }
+    .price-marker {
+      background: #10b981;
+      color: #032219;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.45);
+      white-space: nowrap;
+      border: 2px solid #064e3b;
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+    .price-marker:hover {
+      transform: scale(1.1);
+      z-index: 1000 !important;
+    }
+  </style>
 </head>
-<body class="light-theme">
+<body class="bg-[#f8fafc] text-gray-900 dark:bg-[#080c14] dark:text-gray-100 transition-colors duration-200 min-h-screen flex flex-col">
 
-<header class="navbar">
-    <div class="container nav-inner">
-        <a href="#" class="logo" onclick="switchTab('all', 'all')">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="UyTop Logo"
-                 onerror="this.style.display='none'">
-            <span class="logo-text">UyTop</span>
-        </a>
+  <!-- ================= NAVBAR ================= -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-[#080c14]/95 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800/80">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-3">
 
-        <nav class="main-tabs">
-            <button class="tab-btn active" id="tab-all" onclick="switchTab('all', 'all')">Barchasi</button>
-            <button class="tab-btn" id="tab-sale" onclick="switchTab('sale', 'all')">🔑 Sotib olish</button>
-            <button class="tab-btn" id="tab-rent" onclick="switchTab('rent', 'all')">📅 Ijara</button>
-            <button class="tab-btn" id="tab-ipoteka" onclick="switchTab('sale', 'ipoteka')">🏦 Kredit / Ipoteka</button>
-            <button class="tab-btn" id="tab-qurilmoqda" onclick="switchTab('sale', 'qurilmoqda')">🏗️ Bitmagan uylar
+      <!-- Logo (static/images/logo.png) -->
+      <a href="/" class="flex items-center gap-2.5 shrink-0 group">
+        <img
+          src="{{ url_for('static', filename='images/logo.png') }}"
+          alt="UyTop Logo"
+          class="w-9 h-9 rounded-xl object-contain group-hover:scale-105 transition-transform"
+        />
+        <span class="text-[21px] font-extrabold tracking-tight text-emerald-500">UyTop</span>
+      </a>
+
+      <!-- Search Bar -->
+      <div class="flex-1 max-w-xl hidden md:flex items-center relative">
+        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-4"></i>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Tuman, metro yoki kalit so‘z..."
+          oninput="applyFilters()"
+          class="w-full pl-11 pr-4 py-2.5 rounded-full bg-gray-100 dark:bg-[#131a27] border border-gray-200/70 dark:border-gray-800 focus:border-emerald-500 text-sm outline-none transition placeholder:text-gray-500"
+        />
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <!-- Filters Button -->
+        <button onclick="openModal('filterModal')" class="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-[#131a27] dark:hover:bg-[#1b2436] border border-gray-200 dark:border-gray-800 text-sm font-semibold transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4 text-gray-400"></i>
+          <span>Filtrlar</span>
+        </button>
+
+        <!-- Currency Switcher (USD / So'm) -->
+        <div class="hidden sm:flex items-center p-1 rounded-full bg-gray-100 dark:bg-[#131a27] border border-gray-200 dark:border-gray-800 text-xs font-bold">
+          <button id="btnUSD" onclick="setCurrency('USD')" class="px-3 py-1 rounded-full bg-white dark:bg-[#1e293b] text-gray-900 dark:text-white shadow-sm transition">USD</button>
+          <button id="btnUZS" onclick="setCurrency('UZS')" class="px-3 py-1 rounded-full text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition">So‘m</button>
+        </div>
+
+        <!-- Favorites Button with Green Counter Badge -->
+        <button onclick="toggleFavoritesOnly()" id="favHeaderBtn" title="Saqlanganlar" class="p-2.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#131a27] text-gray-600 dark:text-gray-300 transition relative">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span id="favCountBadge" class="hidden absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-[11px] font-extrabold text-gray-950 flex items-center justify-center shadow">0</span>
+        </button>
+
+        <!-- Theme Toggle (Kunduzgi / Tungi) -->
+        <button onclick="toggleTheme()" class="flex items-center gap-2 px-2 py-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-[#131a27] transition" title="Mavzuni o‘zgartirish">
+          <i data-lucide="sun" class="w-4 h-4 text-gray-400 dark:text-gray-500"></i>
+          <div class="w-9 h-5 bg-gray-300 dark:bg-emerald-500 rounded-full relative transition-colors">
+            <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-[3px] left-[3px] dark:translate-x-4 transition-transform shadow-sm"></div>
+          </div>
+          <i data-lucide="moon" class="w-4 h-4 text-gray-500 dark:text-gray-300"></i>
+          <span id="themeLabel" class="hidden lg:inline text-xs font-semibold text-gray-600 dark:text-gray-300">Tungi</span>
+        </button>
+
+        <!-- Post Ad Button (+ E'lon joylash) -->
+        <button onclick="openModal('postAdModal')" class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition shrink-0">
+          <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+          <span>E'lon joylash</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO SECTION ================= -->
+  <section id="heroBanner" class="hero-gradient text-white border-b border-emerald-950/60">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-11 sm:py-14">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-semibold mb-5">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Hayot tarzingizga mos uy — bir joyda</span>
+      </div>
+      <h1 class="text-3xl sm:text-[46px] font-extrabold tracking-tight max-w-xl leading-[1.15] mb-3.5">
+        Toshkentda orzuingizdagi uyni toping
+      </h1>
+      <p class="text-gray-300/85 text-sm sm:text-base max-w-xl font-normal">
+        Qidiring, xaritada ko‘ring va bevosita mulkdor bilan bog‘laning.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-7">
+
+    <!-- Top Controls Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <h2 id="resultsCount" class="text-xl sm:text-[22px] font-extrabold tracking-tight">8 ta e’lon topildi</h2>
+
+      <!-- View Mode Switcher: Ro'yxat | Xarita | Ikkalasi -->
+      <div class="inline-flex p-1 rounded-xl bg-gray-100 dark:bg-[#111722] border border-gray-200 dark:border-gray-800/90">
+        <button onclick="setViewMode('list')" id="viewListBtn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-[#1e2738] text-gray-900 dark:text-white shadow-sm transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>Ro‘yxat</span>
+        </button>
+        <button onclick="setViewMode('map')" id="viewMapBtn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span>Xarita</span>
+        </button>
+        <button onclick="setViewMode('split')" id="viewSplitBtn" class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition">
+          <i data-lucide="columns-2" class="w-4 h-4"></i>
+          <span>Ikkalasi</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content Grid (List / Map / Split) -->
+    <div id="workspaceContainer" class="grid grid-cols-1 gap-6">
+
+      <!-- Listings Grid -->
+      <div id="listingsWrapper">
+        <div id="listingsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Cards rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Map Container -->
+      <div id="mapWrapper" class="hidden h-[640px] rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-xl sticky top-20">
+        <div id="tashkentMap" class="w-full h-full z-10"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ================= FOOTER (WITH LOGO) ================= -->
+  <footer class="border-t border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#080c14] mt-12">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="UyTop" class="w-7 h-7 rounded-lg object-contain" />
+        <span class="font-extrabold text-emerald-500">UyTop</span>
+        <span class="text-xs text-gray-500">— Toshkent ko‘chmas mulk platformasi</span>
+      </div>
+      <div class="text-xs text-gray-500">
+        © 2026 UyTop. Barcha e’lonlar Smart Trust tekshiruvidan o‘tgan.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= 1. LISTING DETAILS MODAL ================= -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white dark:bg-[#0d121d] border border-gray-200 dark:border-gray-800 w-full max-w-3xl max-h-[92vh] rounded-2xl overflow-y-auto shadow-2xl relative">
+
+      <!-- Top Bar inside Modal with Logo & Close Button -->
+      <div class="sticky top-0 z-30 flex items-center justify-between px-5 py-3 bg-white/90 dark:bg-[#0d121d]/90 backdrop-blur-md border-b border-gray-200/70 dark:border-gray-800/80">
+        <div class="flex items-center gap-2">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" alt="UyTop" class="w-6 h-6 rounded-md object-contain" />
+          <span class="font-extrabold text-sm text-emerald-500">UyTop</span>
+          <span class="text-xs text-gray-500 hidden sm:inline">• Tasdiqlangan obyekt</span>
+        </div>
+        <button onclick="closeModal('detailModal')" class="w-8 h-8 rounded-full bg-gray-100 dark:bg-[#161e2e] hover:bg-gray-200 dark:hover:bg-gray-800 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Image Gallery -->
+      <div class="relative h-64 sm:h-[360px] bg-gray-900">
+        <img id="modalMainImage" src="" alt="Uy rasmi" class="w-full h-full object-cover" />
+        <div id="modalAiBadge" class="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500 text-gray-950 font-extrabold text-xs shadow-lg">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>AI Moslik: 93%</span>
+        </div>
+      </div>
+
+      <!-- Room Tabs (Mehmonxona, Oshxona, Yotoqxona, Hammom, Tashqi ko'rinish) -->
+      <div id="roomTabs" class="flex items-center gap-2 px-6 pt-4 overflow-x-auto pb-1">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-5">
+        <div>
+          <h2 id="modalTitle" class="text-2xl font-extrabold mb-1">Yakkasaroyda oilaviy 3 xona</h2>
+          <p id="modalAddress" class="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-500"></i>
+            <span>Yakkasaroy, Shota Rustaveli ko‘chasi</span>
+          </p>
+          <div class="mt-3 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div id="modalPrice" class="text-3xl font-extrabold text-emerald-500">$112 000</div>
+              <div id="modalSubPrice" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">1 439 200 000 so‘m • 1 USD = 12 850 so‘m</div>
+            </div>
+            <button onclick="requestDiscount()" class="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-1.5 transition">
+              <i data-lucide="badge-percent" class="w-4 h-4"></i>
+              <span>Chegirma so‘rash</span>
             </button>
-            <button class="tab-btn" id="tab-map" onclick="openFullMapModal()">🗺️ Xarita</button>
-            <button class="tab-btn compare-nav-btn" id="tab-compare" onclick="openCompareModal()">
-                ⚖️ AI Taqqoslov (<span id="compare-count">0</span>/2)
-            </button>
-        </nav>
-
-        <div class="nav-actions">
-            <button class="theme-btn" id="theme-toggle" onclick="toggleTheme()">🌙 Tungi</button>
-            <button class="add-btn" onclick="openAddModal()">+ E'lon berish</button>
+          </div>
         </div>
-    </div>
-</header>
 
-<section class="search-hero">
-    <div class="container">
-        <h1>O‘zingizga mos uyni oson toping</h1>
-        <p class="subtitle">Har bir xona (vanna, hojatxona, balkon, kirish xonasi, lift), tepadan planirovka, aniq
-            manzil va chegirma so‘rash</p>
-
-        <div class="filter-card">
-            <div class="filter-row">
-                <div class="filter-group">
-                    <label>Tuman</label>
-                    <select id="filter-district" onchange="loadProperties()">
-                        <option value="all">Barcha tumanlar (Toshkent)</option>
-                        <option value="Yunusobod">Yunusobod</option>
-                        <option value="Shayxontohur">Shayxontohur</option>
-                        <option value="Chilonzor">Chilonzor</option>
-                        <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek</option>
-                        <option value="Uchtepa">Uchtepa</option>
-                        <option value="Sergeli">Sergeli</option>
-                        <option value="Mirobod">Mirobod</option>
-                        <option value="Yakkasaroy">Yakkasaroy</option>
-                    </select>
-                </div>
-
-                <div class="filter-group">
-                    <label>Uy holati</label>
-                    <select id="filter-status" onchange="loadProperties()">
-                        <option value="all">Barcha uylar</option>
-                        <option value="tayyor">✅ Tayyor uy</option>
-                        <option value="ipoteka">🏦 Kredit / Ipoteka</option>
-                        <option value="qurilmoqda">🏗️ Bitmagan (Qurilayotgan)</option>
-                    </select>
-                </div>
-
-                <div class="filter-group">
-                    <label>Xonalar soni</label>
-                    <select id="filter-rooms" onchange="loadProperties()">
-                        <option value="all">Istalgan</option>
-                        <option value="1">1 xona</option>
-                        <option value="2">2 xona</option>
-                        <option value="3">3 xona</option>
-                        <option value="4">4 xona</option>
-                    </select>
-                </div>
-
-                <div class="filter-group">
-                    <label>📍 Sizga muhim joygacha (km)</label>
-                    <select id="filter-poi" onchange="loadProperties()">
-                        <option value="">Tanlanmagan (avtomatik maktab/bog‘cha)</option>
-                    </select>
-                </div>
-            </div>
+        <!-- Detail Section Tabs: Umumiy | Yo'l vaqti | Xizmatlar -->
+        <div class="grid grid-cols-3 p-1 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-800 text-xs sm:text-sm font-bold">
+          <button onclick="switchDetailTab('general')" id="dTabGeneral" class="py-2 rounded-lg bg-white dark:bg-[#1e2738] text-gray-900 dark:text-white shadow-sm transition">Umumiy</button>
+          <button onclick="switchDetailTab('commute')" id="dTabCommute" class="py-2 rounded-lg text-gray-500 hover:text-gray-900 dark:hover:text-white transition">Yo‘l vaqti</button>
+          <button onclick="switchDetailTab('amenities')" id="dTabAmenities" class="py-2 rounded-lg text-gray-500 hover:text-gray-900 dark:hover:text-white transition">Xizmatlar</button>
         </div>
-    </div>
-</section>
 
-<main class="container main-content">
-    <div class="section-header">
-        <h2 id="list-heading">Barcha tasdiqlangan e'lonlar</h2>
-        <span id="results-count" class="badge-count">0 ta uy topildi</span>
-    </div>
+        <!-- Tab 1: Umumiy -->
+        <div id="detailSectionGeneral" class="space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-gray-100 dark:bg-[#141b29] text-center border border-gray-200/50 dark:border-gray-800/80">
+              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Maydon</div>
+              <div id="modalArea" class="font-extrabold text-base">96 m²</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-100 dark:bg-[#141b29] text-center border border-gray-200/50 dark:border-gray-800/80">
+              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Qavat</div>
+              <div id="modalFloor" class="font-extrabold text-base">3/7</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-100 dark:bg-[#141b29] text-center border border-gray-200/50 dark:border-gray-800/80">
+              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Xonalar</div>
+              <div id="modalRooms" class="font-extrabold text-base">3</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-100 dark:bg-[#141b29] text-center border border-gray-200/50 dark:border-gray-800/80">
+              <div class="text-xs text-gray-500 dark:text-gray-400 mb-1">Qurilish</div>
+              <div id="modalMaterial" class="font-extrabold text-base">Monolit</div>
+            </div>
+          </div>
 
-    <div id="properties-grid" class="properties-grid"></div>
-</main>
+          <p id="modalDesc" class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            Keng yashash xonalari, yopiq hovli va xavfsiz avtoturargoh.
+          </p>
 
-<!-- 1. UY BATAFSIL MODAL -->
-<div id="detail-modal" class="modal">
-    <div class="modal-content modal-large">
-        <button class="close-modal" onclick="closeModal('detail-modal')">&times;</button>
-        <div id="detail-body"></div>
-    </div>
-</div>
-
-<!-- 2. AI TAQQOSLASH MODAL -->
-<div id="compare-modal" class="modal">
-    <div class="modal-content modal-large">
-        <button class="close-modal" onclick="closeModal('compare-modal')">&times;</button>
-        <h2>⚖️ AI Aqlli Taqqoslov (0 dan 100 gacha baholash)</h2>
-        <p class="modal-desc">Tanlangan 2 ta uyning narxi, xona o‘lchamlari, maktab/bog‘cha yaqinligi va sharoitlari
-            solishtirildi.</p>
-        <div id="compare-body"></div>
-    </div>
-</div>
-
-<!-- 3. HAQIQIY KATTA XARITA MODAL -->
-<div id="map-modal" class="modal">
-    <div class="modal-content modal-fullscreen">
-        <div class="map-modal-header">
-            <h3>🗺️ Toshkent bo‘yicha barcha uylar xaritasi</h3>
-            <button class="close-modal-inline" onclick="closeModal('map-modal')">Yopish ✕</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm">
+              <span class="text-gray-500">Ta’mir:</span> <strong id="modalRenovation">Yevroremont</strong>
+            </div>
+            <div class="px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-800 text-sm">
+              <span class="text-gray-500">Jihozlar:</span> <strong id="modalFurniture">Jihozlangan</strong>
+            </div>
+          </div>
         </div>
-        <div id="full-leaflet-map" style="height: 80vh; width: 100%; border-radius: 12px;"></div>
+
+        <!-- Tab 2: Yo'l vaqti -->
+        <div id="detailSectionCommute" class="hidden space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center gap-3 p-4 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-800">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                <i data-lucide="train-front" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div id="modalMetro" class="text-sm font-bold">«Oybek» metrosi</div>
+                <div id="modalMetroTime" class="text-xs text-gray-500">Piyoda ~8 daqiqa (650 m)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-4 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-800">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div id="modalSchool" class="text-sm font-bold">54-maktab</div>
+                <div id="modalSchoolTime" class="text-xs text-gray-500">Piyoda ~4 daqiqa (300 m)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-4 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-800">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-sm font-bold">Korzinka / Makro</div>
+                <div class="text-xs text-gray-500">Piyoda ~3 daqiqa (220 m)</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-4 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-800">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                <i data-lucide="baby" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-sm font-bold">Davlat bog‘chasi</div>
+                <div class="text-xs text-gray-500">Piyoda ~5 daqiqa (400 m)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Xizmatlar -->
+        <div id="detailSectionAmenities" class="hidden">
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-semibold">
+            <div class="p-3 rounded-xl bg-gray-100 dark:bg-[#141b29] flex items-center gap-2"><i data-lucide="wifi" class="w-4 h-4 text-emerald-500"></i> Optika internet</div>
+            <div class="p-3 rounded-xl bg-gray-100 dark:bg-[#141b29] flex items-center gap-2"><i data-lucide="car" class="w-4 h-4 text-emerald-500"></i> Yopiq avtoturargoh</div>
+            <div class="p-3 rounded-xl bg-gray-100 dark:bg-[#141b29] flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-emerald-500"></i> 24/7 qo‘riqlash</div>
+            <div class="p-3 rounded-xl bg-gray-100 dark:bg-[#141b29] flex items-center gap-2"><i data-lucide="snowflake" class="w-4 h-4 text-emerald-500"></i> Konditsioner</div>
+            <div class="p-3 rounded-xl bg-gray-100 dark:bg-[#141b29] flex items-center gap-2"><i data-lucide="arrow-up-down" class="w-4 h-4 text-emerald-500"></i> Zamonaviy lift</div>
+            <div class="p-3 rounded-xl bg-gray-100 dark:bg-[#141b29] flex items-center gap-2"><i data-lucide="trees" class="w-4 h-4 text-emerald-500"></i> Bolalar maydonchasi</div>
+          </div>
+        </div>
+
+        <!-- Smart Trust Box -->
+        <div class="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 font-bold text-sm">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-500"></i>
+              <span>Smart Trust — hujjatlar holati</span>
+            </div>
+            <span class="text-emerald-500 font-extrabold text-sm">100/100</span>
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400">E’lon egasi taqdim etgan namunaviy ma’lumotlar; notarius tasdig‘i emas.</p>
+          <ul class="space-y-1.5 text-xs font-semibold pt-1">
+            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Kadastr tekshirilgan</li>
+            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Mulkdor (vositasiz)</li>
+            <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i> Real suratlar</li>
+          </ul>
+        </div>
+
+        <!-- Contact & Schedule Viewing -->
+        <div class="pt-1 space-y-4">
+          <h3 class="font-bold text-base">Mulkdor bilan bog‘lanish</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a id="modalPhoneBtn" href="tel:+998901234567" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-extrabold text-sm transition">
+              <i data-lucide="phone" class="w-4 h-4"></i>
+              <span>Qo‘ng‘iroq qilish</span>
+            </a>
+            <a href="https://t.me/" target="_blank" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-[#141b29] dark:hover:bg-[#1c2538] border border-gray-200 dark:border-gray-800 font-bold text-sm transition">
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>Telegramdan yozish</span>
+            </a>
+          </div>
+
+          <div class="p-4 rounded-xl border border-gray-200 dark:border-gray-800 space-y-2.5">
+            <label class="text-xs font-semibold text-gray-500 dark:text-gray-400 block">Ko‘rishga yozilish — sana va vaqt</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="datetime-local" id="visitDateInput" class="flex-1 px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+              <button onclick="bookViewing()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-extrabold text-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                <span>Tasdiqlash</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-</div>
+  </div>
 
-<!-- 4. E'LON BERISH MODAL -->
-<div id="add-modal" class="modal">
-    <div class="modal-content modal-medium">
-        <button class="close-modal" onclick="closeModal('add-modal')">&times;</button>
-        <h2>➕ O‘z uyingizni sotuv yoki ijaraga joylang</h2>
-        <form id="add-property-form" onsubmit="submitProperty(event)">
-            <div class="form-grid">
-                <div>
-                    <label>Bo‘lim *</label>
-                    <select id="new-deal-type" required>
-                        <option value="sale">Sotiladi</option>
-                        <option value="rent">Ijaraga beriladi</option>
-                    </select>
-                </div>
-                <div>
-                    <label>Uy holati *</label>
-                    <select id="new-build-status" required>
-                        <option value="tayyor">Tayyor uy</option>
-                        <option value="ipoteka">Kredit / Ipotekaga mos</option>
-                        <option value="qurilmoqda">Bitmagan (Qurilayotgan)</option>
-                    </select>
-                </div>
-                <div>
-                    <label>Sarlavha *</label>
-                    <input type="text" id="new-title" placeholder="Masalan: Chilonzorda 3 xonali kvartira" required>
-                </div>
-                <div>
-                    <label>Tuman *</label>
-                    <select id="new-district" required>
-                        <option value="Yunusobod">Yunusobod</option>
-                        <option value="Shayxontohur">Shayxontohur</option>
-                        <option value="Chilonzor">Chilonzor</option>
-                        <option value="Mirzo Ulug‘bek">Mirzo Ulug‘bek</option>
-                        <option value="Uchtepa">Uchtepa</option>
-                        <option value="Sergeli">Sergeli</option>
-                        <option value="Mirobod">Mirobod</option>
-                        <option value="Yakkasaroy">Yakkasaroy</option>
-                    </select>
-                </div>
-                <div>
-                    <label>Narxi (USD $) *</label>
-                    <input type="number" id="new-price" placeholder="Masalan: 85000" required>
-                </div>
-                <div>
-                    <label>Xonalar soni *</label>
-                    <input type="number" id="new-rooms" value="2" min="1" max="15" required>
-                </div>
-                <div>
-                    <label>Umumiy maydon (m²) *</label>
-                    <input type="number" id="new-area" placeholder="68" required>
-                </div>
-                <div>
-                    <label>Nechanchi qavat / Jami qavat *</label>
-                    <div style="display:flex; gap:8px;">
-                        <input type="number" id="new-floor" placeholder="4" value="4" required>
-                        <input type="number" id="new-total-floors" placeholder="9" value="9" required>
-                    </div>
-                </div>
-            </div>
+  <!-- ================= 2. FILTER MODAL ================= -->
+  <div id="filterModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0d121d] border border-gray-200 dark:border-gray-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-5 relative">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-xl font-extrabold">Qidiruv filtrlari</h3>
+          <p class="text-xs text-gray-500">Sizga mos uylarni aniqroq toping.</p>
+        </div>
+        <button onclick="closeModal('filterModal')" class="w-8 h-8 rounded-full border border-emerald-500/40 text-emerald-500 flex items-center justify-center hover:bg-emerald-500/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
 
-            <div style="margin-top:12px;">
-                <label>Aniq manzil va xonadon raqami *</label>
-                <input type="text" id="new-address" placeholder="Ko‘cha nomi, uy va xonadon raqami" required>
-            </div>
+      <!-- Deal Type Tabs -->
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-gray-100 dark:bg-[#141b29]">
+        <button id="filterBuyBtn" onclick="setFilterDeal('buy')" class="py-2 rounded-lg text-sm font-bold bg-white dark:bg-[#1e2738] shadow-sm">Sotib olish</button>
+        <button id="filterRentBtn" onclick="setFilterDeal('rent')" class="py-2 rounded-lg text-sm font-bold text-gray-500">Ijara</button>
+      </div>
 
-            <div style="margin-top:12px;">
-                <label>📸 Barcha xona rasmlarini yuklang (tashqi ko‘rinish, zal, yotoqxona, oshxona, vanna, balkon, lift)
-                    *</label>
-                <input type="file" id="new-photos" accept="image/*" multiple required>
-            </div>
+      <!-- Verified Only Toggle -->
+      <label class="flex items-center justify-between p-3.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-800 cursor-pointer">
+        <div class="flex items-center gap-2.5 text-sm font-semibold">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-500"></i>
+          <span>Faqat tekshirilgan e’lonlar</span>
+        </div>
+        <input type="checkbox" id="filterVerified" onchange="updateFilterCountPreview()" class="w-4 h-4 accent-emerald-500" />
+      </label>
 
-            <div style="margin-top:12px;">
-                <label>📐 Xonalar o‘lchami (tepadan chizma uchun)</label>
-                <input type="text" id="new-room-dims"
-                       placeholder="Zal 22 m², Yotoqxona 16 m², Oshxona 12 m², Vanna 6 m², Balkon 5 m²">
-            </div>
+      <!-- District & Rooms -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-bold text-gray-400 mb-1.5 block">Tuman</label>
+          <select id="filterDistrict" onchange="updateFilterCountPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none">
+            <option value="all">Barcha tumanlar</option>
+            <option value="Yakkasaroy">Yakkasaroy</option>
+            <option value="Chilonzor">Chilonzor</option>
+            <option value="Mirzo Ulug'bek">Mirzo Ulug‘bek</option>
+            <option value="Yunusobod">Yunusobod</option>
+            <option value="Mirobod">Mirobod</option>
+            <option value="Shayxontohur">Shayxontohur</option>
+          </select>
+        </div>
 
-            <div style="margin-top:12px;">
-                <label>📍 Xaritadan uyingiz ustiga bosing (Aniq lokatsiya) *</label>
-                <div id="picker-map"
-                     style="height: 200px; border-radius: 10px; margin-top:6px; border:1px solid #ccc;"></div>
-                <small id="picked-coords-text" style="color:#16a34a; font-weight:600;">Tanlangan koordinata: 41.3111,
-                    69.2797</small>
-                <input type="hidden" id="new-lat" value="41.3111">
-                <input type="hidden" id="new-lng" value="69.2797">
-            </div>
+        <div>
+          <label class="text-xs font-bold text-gray-400 mb-1.5 block">Xonalar</label>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="selectFilterRooms('all')" class="room-filter-btn py-2 rounded-lg text-xs font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-500" data-room="all">Barcha</button>
+            <button type="button" onclick="selectFilterRooms('1')" class="room-filter-btn py-2 rounded-lg text-xs font-bold border border-gray-200 dark:border-gray-700" data-room="1">1</button>
+            <button type="button" onclick="selectFilterRooms('2')" class="room-filter-btn py-2 rounded-lg text-xs font-bold border border-gray-200 dark:border-gray-700" data-room="2">2</button>
+            <button type="button" onclick="selectFilterRooms('3')" class="room-filter-btn py-2 rounded-lg text-xs font-bold border border-gray-200 dark:border-gray-700" data-room="3">3</button>
+            <button type="button" onclick="selectFilterRooms('4+')" class="room-filter-btn py-2 rounded-lg text-xs font-bold border border-gray-200 dark:border-gray-700" data-room="4+">4+</button>
+          </div>
+        </div>
+      </div>
 
-            <div style="margin-top:12px;">
-                <label>Uyda qoldiriladigan buyumlar</label>
-                <input type="text" id="new-items" placeholder="Konditsioner, Kir yuvish mashinasi, Oshxona mebeli">
-            </div>
+      <!-- Price Range -->
+      <div>
+        <label class="text-xs font-bold text-gray-400 mb-1.5 block">Narx oralig‘i ($)</label>
+        <div class="grid grid-cols-2 gap-3">
+          <input type="number" id="filterMinPrice" oninput="updateFilterCountPreview()" placeholder="Narx dan" class="px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+          <input type="number" id="filterMaxPrice" oninput="updateFilterCountPreview()" placeholder="Narx gacha" class="px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+        </div>
+      </div>
 
-            <div style="margin-top:12px;">
-                <label>Ismingiz va telefon raqamingiz *</label>
-                <div style="display:flex; gap:8px;">
-                    <input type="text" id="new-owner-name" placeholder="Ismingiz" required>
-                    <input type="text" id="new-phone" value="+998 90 " required>
-                </div>
-            </div>
-
-            <button type="submit" class="submit-btn">E'lonni saytga joylash</button>
-        </form>
+      <!-- Footer -->
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="resetFilters()" class="text-sm font-bold text-gray-400 hover:text-gray-900 dark:hover:text-white px-3 py-2">Tozalash</button>
+        <button id="applyFilterSubmitBtn" onclick="applyFilters(); closeModal('filterModal')" class="flex-1 ml-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-extrabold text-sm transition">
+          Qo‘llash (8 ta uy)
+        </button>
+      </div>
     </div>
-</div>
+  </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-    let currentDealType = 'all';
-    let allProperties = [];
-    let allPois = [];
-    let compareIds = [];
-    let fullMapInstance = null;
-    let detailMapInstance = null;
-    let pickerMapInstance = null;
+  <!-- ================= 3. POST AD MODAL (3 STEPS) ================= -->
+  <div id="postAdModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-[#0d121d] border border-gray-200 dark:border-gray-800 w-full max-w-2xl rounded-2xl p-6 shadow-2xl space-y-6">
 
-    document.addEventListener('DOMContentLoaded', async () => {
-        await loadPois();
-        await loadProperties();
-    });
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="text-xl font-extrabold">E'lon joylash</h3>
+          <p class="text-xs text-gray-500">Uyingizni uch oddiy qadamda minglab odamlarga ko‘rsating.</p>
+        </div>
+        <button onclick="closeModal('postAdModal')" class="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
 
-    async function loadPois() {
-        const res = await fetch('/api/pois');
-        allPois = await res.json();
-        const select = document.getElementById('filter-poi');
-        allPois.forEach((poi, idx) => {
-            const opt = document.createElement('option');
-            opt.value = idx;
-            opt.textContent = `${poi.name} (${poi.type.toUpperCase()})`;
-            select.appendChild(opt);
-        });
-    }
+      <!-- Stepper Header -->
+      <div class="grid grid-cols-3 gap-2 border-b border-gray-200 dark:border-gray-800 pb-4">
+        <div class="flex items-center gap-2">
+          <span id="stepBadge1" class="w-6 h-6 rounded-full bg-emerald-500 text-gray-950 font-extrabold text-xs flex items-center justify-center">1</span>
+          <span class="text-xs font-bold">Asosiy ma’lumotlar</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="stepBadge2" class="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-500 font-bold text-xs flex items-center justify-center">2</span>
+          <span class="text-xs font-semibold text-gray-500">Manzil va xususiyatlar</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="stepBadge3" class="w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-500 font-bold text-xs flex items-center justify-center">3</span>
+          <span class="text-xs font-semibold text-gray-500">Rasmlar va aloqa</span>
+        </div>
+      </div>
 
-    function switchTab(dealType, buildStatus) {
-        currentDealType = dealType;
-        document.getElementById('filter-status').value = buildStatus;
+      <!-- Step 1 Content -->
+      <div id="postStep1" class="space-y-4">
+        <div>
+          <h4 class="font-extrabold text-base">Nima taklif qilasiz?</h4>
+          <p class="text-xs text-gray-500">E’lon turini va xonalar sonini tanlang.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div onclick="selectPostDeal('buy')" id="postCardBuy" class="p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 cursor-pointer relative transition">
+            <span id="checkBuyIcon" class="absolute top-3.5 right-3.5 w-5 h-5 rounded-full bg-emerald-500 text-gray-950 flex items-center justify-center">
+              <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+            </span>
+            <div class="w-9 h-9 rounded-full bg-emerald-500 text-gray-950 flex items-center justify-center mb-3">
+              <i data-lucide="home" class="w-4 h-4"></i>
+            </div>
+            <div class="font-extrabold text-sm">Sotib olish</div>
+            <div class="text-xs text-gray-400">Uyni sotish</div>
+          </div>
 
-        document.querySelectorAll('.main-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-        if (buildStatus === 'ipoteka') document.getElementById('tab-ipoteka').classList.add('active');
-        else if (buildStatus === 'qurilmoqda') document.getElementById('tab-qurilmoqda').classList.add('active');
-        else document.getElementById(`tab-${dealType}`).classList.add('active');
+          <div onclick="selectPostDeal('rent')" id="postCardRent" class="p-4 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-gray-600 cursor-pointer relative transition">
+            <span id="checkRentIcon" class="hidden absolute top-3.5 right-3.5 w-5 h-5 rounded-full bg-emerald-500 text-gray-950 flex items-center justify-center">
+              <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+            </span>
+            <div class="w-9 h-9 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-400 flex items-center justify-center mb-3">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </div>
+            <div class="font-extrabold text-sm">Ijara</div>
+            <div class="text-xs text-gray-400">Ijaraga berish</div>
+          </div>
+        </div>
 
-        const heading = document.getElementById('list-heading');
-        if (buildStatus === 'ipoteka') heading.textContent = '🏦 Kredit va ipotekaga beriladigan uylar';
-        else if (buildStatus === 'qurilmoqda') heading.textContent = '🏗️ Hali qurib bitkazilmagan (Karobka) uylar';
-        else if (dealType === 'sale') heading.textContent = '🔑 Sotiladigan uylar va kvartiralar';
-        else if (dealType === 'rent') heading.textContent = '📅 Ijaraga beriladigan uylar';
-        else heading.textContent = 'Barcha tasdiqlangan e\'lonlar';
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-gray-400 mb-1 block">Xonalar soni</label>
+            <select id="newAdRooms" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none">
+              <option value="1">1 xona</option>
+              <option value="2">2 xona</option>
+              <option value="3" selected>3 xona</option>
+              <option value="4">4+ xona</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-400 mb-1 block">Narxi ($ USD)</label>
+            <input type="number" id="newAdPrice" placeholder="Masalan: 95000" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+          </div>
+        </div>
+      </div>
 
-        loadProperties();
-    }
+      <!-- Step 2 Content -->
+      <div id="postStep2" class="hidden space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-gray-400 mb-1 block">Sarlavha</label>
+            <input type="text" id="newAdTitle" placeholder="Masalan: Yunusobodda shinam 3 xona" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-400 mb-1 block">Tuman</label>
+            <select id="newAdDistrict" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none">
+              <option value="Yakkasaroy">Yakkasaroy</option>
+              <option value="Chilonzor">Chilonzor</option>
+              <option value="Mirzo Ulug'bek">Mirzo Ulug‘bek</option>
+              <option value="Yunusobod">Yunusobod</option>
+              <option value="Mirobod">Mirobod</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-400 mb-1 block">Maydon (m²)</label>
+            <input type="number" id="newAdArea" value="85" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-gray-400 mb-1 block">Qavat / Jami qavat</label>
+            <input type="text" id="newAdFloor" value="4/9" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-400 mb-1 block">Manzil (ko‘cha, mo‘ljal)</label>
+          <input type="text" id="newAdAddress" placeholder="Shota Rustaveli ko‘chasi, 45" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+        </div>
+      </div>
 
-    async function loadProperties() {
-        const district = document.getElementById('filter-district').value;
-        const status = document.getElementById('filter-status').value;
-        const rooms = document.getElementById('filter-rooms').value;
-        const poiIdx = document.getElementById('filter-poi').value;
+      <!-- Step 3 Content -->
+      <div id="postStep3" class="hidden space-y-4">
+        <div>
+          <label class="text-xs font-bold text-gray-400 mb-1 block">Asosiy rasm URL (ixtiyoriy)</label>
+          <input type="url" id="newAdImage" placeholder="https://images.unsplash.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-400 mb-1 block">Telefon raqamingiz</label>
+          <input type="tel" id="newAdPhone" value="+998 90 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-400 mb-1 block">Qo‘shimcha tavsif</label>
+          <textarea id="newAdDesc" rows="2" placeholder="Uy holati, jihozlar va qo‘shnilar haqida..." class="w-full px-3.5 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] border border-gray-200 dark:border-gray-700 text-sm outline-none"></textarea>
+        </div>
+      </div>
 
-        let url = `/api/properties?deal_type=${currentDealType}&district=${encodeURIComponent(district)}&build_status=${status}&rooms=${rooms}`;
+      <!-- Footer Navigation -->
+      <div class="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-800">
+        <button id="postPrevBtn" onclick="changePostStep(-1)" class="px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#141b29] text-sm font-bold opacity-50 pointer-events-none">
+          ← Orqaga
+        </button>
+        <span id="postStepCounter" class="text-xs text-gray-400 font-semibold">1 / 3 qadam</span>
+        <button id="postNextBtn" onclick="changePostStep(1)" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-extrabold text-sm transition">
+          Keyingi qadam →
+        </button>
+      </div>
+    </div>
+  </div>
 
-        if (poiIdx !== '') {
-            const poi = allPois[parseInt(poiIdx)];
-            url += `&target_lat=${poi.lat}&target_lng=${poi.lng}`;
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    const USD_RATE = 12850;
+    let currency = 'USD';
+    let viewMode = 'list';
+    let showFavOnly = false;
+    let favorites = new Set();
+    let filterDeal = 'buy';
+    let filterRooms = 'all';
+    let postStep = 1;
+    let postDealType = 'buy';
+    let mapInstance = null;
+    let markersLayer = null;
+
+    let properties = [
+      {
+        id: 1,
+        deal: 'buy',
+        title: "Yakkasaroyda oilaviy 3 xona",
+        district: "Yakkasaroy",
+        address: "Yakkasaroy, Shota Rustaveli ko'chasi",
+        priceUSD: 112000,
+        area: 96,
+        floor: "3/7",
+        rooms: 3,
+        material: "Monolit",
+        renovation: "Yevroremont",
+        furniture: "Jihozlangan",
+        aiMatch: 93,
+        verified: true,
+        metro: "«Oybek» metrosi",
+        metroTime: "Piyoda ~8 daqiqa",
+        school: "54-maktab",
+        schoolTime: "Piyoda ~4 daqiqa",
+        lat: 41.2858,
+        lng: 69.2612,
+        desc: "Keng yashash xonalari, yopiq hovli va xavfsiz avtoturargoh.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80",
+          "Oshxona": "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=80",
+          "Yotoqxona": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=80",
+          "Hammom": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80",
+          "Tashqi ko'rinish": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
         }
-
-        const res = await fetch(url);
-        allProperties = await res.json();
-        renderProperties(allProperties);
-    }
-
-    function getStatusLabel(status) {
-        if (status === 'qurilmoqda') return '🏗️ Bitmagan (Bo‘lib to‘lash)';
-        if (status === 'ipoteka') return '🏦 Kredit / Ipoteka';
-        return '✅ Tayyor uy';
-    }
-
-    function renderProperties(list) {
-        const grid = document.getElementById('properties-grid');
-        document.getElementById('results-count').textContent = `${list.length} ta uy topildi`;
-
-        if (list.length === 0) {
-            grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:40px; font-size:18px;">Tanlangan filtr bo‘yicha uylar topilmadi.</p>`;
-            return;
+      },
+      {
+        id: 2,
+        deal: 'buy',
+        title: "Yorug' 3 xonali kvartira",
+        district: "Chilonzor",
+        address: "Chilonzor 9-kvartal, Bunyodkor ko'chasi",
+        priceUSD: 78000,
+        area: 74,
+        floor: "4/5",
+        rooms: 3,
+        material: "G'isht",
+        renovation: "Zamonaviy ta'mir",
+        furniture: "Qisman jihozlangan",
+        aiMatch: 92,
+        verified: true,
+        metro: "«Chilonzor» metrosi",
+        metroTime: "Piyoda ~6 daqiqa",
+        school: "162-maktab",
+        schoolTime: "Piyoda ~3 daqiqa",
+        lat: 41.2745,
+        lng: 69.2045,
+        desc: "Metro va bog'ga yaqin, tinch va yashil mahallada joylashgan yorug' xonadon.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80",
+          "Oshxona": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1000&q=80",
+          "Yotoqxona": "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1000&q=80",
+          "Hammom": "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=1000&q=80",
+          "Tashqi ko'rinish": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80"
         }
-
-        grid.innerHTML = list.map(p => {
-            const isSelected = compareIds.includes(p.id);
-            const priceText = p.deal_type === 'rent' ? `$${p.price} / oy` : `$${p.price.toLocaleString()}`;
-            const dealLabel = p.deal_type === 'rent' ? 'Ijara' : 'Sotuv';
-            const dealClass = p.deal_type === 'rent' ? 'deal-rent' : 'deal-sale';
-
-            const customKmBadge = p.custom_km !== null
-                ? `<span class="km-pill" style="background:#dcfce7; color:#166534;">📍 Tanlangan joygacha: ${p.custom_km} km</span>`
-                : '';
-
-            return `
-                <div class="prop-card" onclick="openDetailModal(${p.id})">
-                    <div class="card-img-wrap">
-                        <img src="${p.main_image}" alt="${p.title}">
-                        <span class="deal-badge ${dealClass}">${dealLabel}</span>
-                        <span class="status-badge">${getStatusLabel(p.build_status)}</span>
-                    </div>
-                    <div class="card-body">
-                        <div class="card-price">${priceText}</div>
-                        <div class="card-title">${p.title}</div>
-                        <div class="card-meta">${p.district} • ${p.rooms} xona • ${p.area} m² • <b>${p.floor}/${p.total_floors}-qavat</b></div>
-
-                        <div class="km-pills">
-                            ${customKmBadge}
-                            <span class="km-pill">🏫 Maktab: ${p.nearby.maktab.km} km</span>
-                            <span class="km-pill">🧸 Bog‘cha: ${p.nearby.bogcha.km} km</span>
-                            <span class="km-pill">🛒 Do‘kon: ${p.nearby.dokon.km} km</span>
-                        </div>
-
-                        <div class="card-actions">
-                            <button class="btn-detail" onclick="event.stopPropagation(); openDetailModal(${p.id})">Ichiga kirish (8 ta rasm va xarita)</button>
-                            <button class="btn-compare ${isSelected ? 'selected' : ''}" onclick="event.stopPropagation(); toggleCompare(${p.id})">
-                                ${isSelected ? '✓ Tanlandi' : '⚖️ Solishtir'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                `;
-        }).join('');
-    }
-
-    function openDetailModal(id) {
-        const p = allProperties.find(item => item.id === id);
-        if (!p) return;
-
-        const priceText = p.deal_type === 'rent' ? `$${p.price} / oy` : `$${p.price.toLocaleString()}`;
-
-        const roomsHtml = p.room_images.map(r => `
-                <div class="gallery-item">
-                    <img src="${r.url}" alt="${r.name}">
-                    <span>${r.name}</span>
-                </div>
-            `).join('');
-
-        const blueprintRoomsHtml = p.room_dimensions.map(d => `
-                <div class="bp-room">
-                    <strong>${d.room}</strong>
-                    <span>${d.size}</span>
-                </div>
-            `).join('');
-
-        const dimsHtml = p.room_dimensions.map(d => `<li><strong>${d.room}:</strong> ${d.size}</li>`).join('');
-        const itemsHtml = p.included_items.map(i => `<li>✔️ ${i}</li>`).join('');
-
-        const body = document.getElementById('detail-body');
-        body.innerHTML = `
-                <h2>${p.title} — <span style="color:var(--primary);">${priceText}</span></h2>
-                <p style="color:var(--text-muted); margin:6px 0 14px;">
-                    📍 <b>Manzil:</b> ${p.address} | 🏢 <b>Qavat:</b> ${p.floor}-qavat (jami ${p.total_floors} qavat) | 💳 ${p.installment_info}
-                </p>
-
-                <h3>📸 Har bir xona va qism rasmlari (Tashqi ko‘rinish, Kirish xonasi, Zal, Yotoqxona, Oshxona, Vanna/Hojatxona, Balkon, Lift)</h3>
-                <div class="gallery-grid">
-                    <div class="gallery-item">
-                        <img src="${p.exterior_image}" alt="Tashqi ko'rinish">
-                        <span>🏢 Uy tashqarisidan ko‘rinishi</span>
-                    </div>
-                    ${roomsHtml}
-                </div>
-
-                <!-- TEPADAN XONALAR JOYLASHUVI -->
-                <div class="blueprint-box">
-                    <h4>📐 Tepadan xonalar joylashuvi (Planirovka) — Umumiy maydon: ${p.area} m² (${p.rooms} xona)</h4>
-                    <div class="blueprint-layout">
-                        ${blueprintRoomsHtml}
-                    </div>
-                </div>
-
-                <!-- NARXDAN CHEGIRMA SO'RASH BO'LIMI -->
-                <div class="discount-box">
-                    <h4>💰 Narxdan chegirma so‘rash (Savdolashish)</h4>
-                    <p>Hozirgi narxi: <b>${priceText}</b>. O‘zingizga ma'qul narxni yozing, uy egasiga to‘g‘ridan-to‘g‘ri yuboriladi:</p>
-                    <form class="discount-form" onsubmit="sendDiscountOffer(event, ${p.id})">
-                        <input type="number" id="offer-price-${p.id}" placeholder="Taklif narxingiz ($)" required>
-                        <input type="text" id="offer-phone-${p.id}" placeholder="Telefon raqamingiz (+998...)" required>
-                        <button type="submit" class="discount-btn">Chegirma so‘rash</button>
-                    </form>
-                    <p id="discount-result-${p.id}" style="margin-top:8px; font-weight:700; color:#15803d;"></p>
-                </div>
-
-                <div class="info-boxes">
-                    <div class="info-box">
-                        <h4>📏 Xona maydonlari</h4>
-                        <ul>${dimsHtml}</ul>
-                    </div>
-                    <div class="info-box">
-                        <h4>🛋️ Uyda qoldiriladigan buyumlar</h4>
-                        <ul>${itemsHtml}</ul>
-                    </div>
-                    <div class="info-box">
-                        <h4>🧭 Yaqin ob'ektlargacha aniq masofa</h4>
-                        <ul>
-                            <li>🏫 <strong>Maktab (${p.nearby.maktab.name}):</strong> ${p.nearby.maktab.km} km</li>
-                            <li>🧸 <strong>Bog‘cha (${p.nearby.bogcha.name}):</strong> ${p.nearby.bogcha.km} km</li>
-                            <li>🛒 <strong>Do‘kon/Bozor (${p.nearby.dokon.name}):</strong> ${p.nearby.dokon.km} km</li>
-                            <li>🏭 <strong>Zavod/Korxona (${p.nearby.zavod.name}):</strong> ${p.nearby.zavod.km} km</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div style="margin: 16px 0;">
-                    <h4>🗺️ Uyning haqiqiy xaritadagi aniq lokatsiyasi</h4>
-                    <div id="detail-leaflet-map" style="height: 280px; border-radius: 12px; margin-top: 8px;"></div>
-                </div>
-
-                <div style="background:var(--bg); padding:16px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                    <div>
-                        <strong>👤 ${p.owner_name}</strong> (Tasdiqlangan uy egasi)<br>
-                        <span>${p.description}</span>
-                    </div>
-                    <a href="tel:${p.owner_phone}" style="background:var(--primary); color:#fff; padding:12px 20px; border-radius:10px; text-decoration:none; font-weight:700;">
-                        📞 Qo‘ng‘iroq qilish: ${p.owner_phone}
-                    </a>
-                </div>
-            `;
-
-        document.getElementById('detail-modal').style.display = 'block';
-
-        setTimeout(() => {
-            if (detailMapInstance) detailMapInstance.remove();
-            detailMapInstance = L.map('detail-leaflet-map').setView([p.lat, p.lng], 15);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap'
-            }).addTo(detailMapInstance);
-            L.marker([p.lat, p.lng]).addTo(detailMapInstance)
-                .bindPopup(`<b>${p.title}</b><br>${p.address}`).openPopup();
-        }, 150);
-    }
-
-    async function sendDiscountOffer(e, propId) {
-        e.preventDefault();
-        const offerPrice = document.getElementById(`offer-price-${propId}`).value;
-        const buyerPhone = document.getElementById(`offer-phone-${propId}`).value;
-
-        const res = await fetch('/api/discount-request', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({property_id: propId, offer_price: offerPrice, buyer_phone: buyerPhone})
-        });
-        const data = await res.json();
-        document.getElementById(`discount-result-${propId}`).textContent = "✅ " + data.message;
-    }
-
-    function toggleCompare(id) {
-        if (compareIds.includes(id)) {
-            compareIds = compareIds.filter(item => item !== id);
-        } else {
-            if (compareIds.length >= 2) compareIds.shift();
-            compareIds.push(id);
+      },
+      {
+        id: 3,
+        deal: 'buy',
+        title: "Keng 4 xonali oilaviy uy",
+        district: "Mirzo Ulug'bek",
+        address: "Qorasuv-3, Mirzo Ulug'bek tumani",
+        priceUSD: 125000,
+        area: 115,
+        floor: "2/9",
+        rooms: 4,
+        material: "Panel",
+        renovation: "Mualliflik dizayni",
+        furniture: "To'liq jihozlangan",
+        aiMatch: 90,
+        verified: true,
+        metro: "«Buyuk Ipak Yo'li» metrosi",
+        metroTime: "Transportda ~10 daqiqa",
+        school: "208-maktab",
+        schoolTime: "Piyoda ~5 daqiqa",
+        lat: 41.3256,
+        lng: 69.3421,
+        desc: "Katta oilalar uchun barcha sharoitlarga ega keng va shinam xonadon.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80",
+          "Oshxona": "https://images.unsplash.com/photo-1565538810643-b5bdb714032a?auto=format&fit=crop&w=1000&q=80",
+          "Yotoqxona": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80",
+          "Hammom": "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1000&q=80",
+          "Tashqi ko'rinish": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80"
         }
-        document.getElementById('compare-count').textContent = compareIds.length;
-        renderProperties(allProperties);
+      },
+      {
+        id: 4,
+        deal: 'buy',
+        title: "Yunusobodda zamonaviy 2 xona",
+        district: "Yunusobod",
+        address: "Yunusobod 4-mavze, Amir Temur shoh ko'chasi",
+        priceUSD: 65000,
+        area: 62,
+        floor: "5/9",
+        rooms: 2,
+        material: "Monolit",
+        renovation: "Yevroremont",
+        furniture: "Jihozlangan",
+        aiMatch: 89,
+        verified: true,
+        metro: "«Minor» metrosi",
+        metroTime: "Piyoda ~7 daqiqa",
+        school: "9-maktab",
+        schoolTime: "Piyoda ~6 daqiqa",
+        lat: 41.3385,
+        lng: 69.2842,
+        desc: "Shahar markaziga qulay transport aloqasiga ega yangi turar-joy majmuasi.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80",
+          "Oshxona": "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=80"
+        }
+      },
+      {
+        id: 5,
+        deal: 'buy',
+        title: "Mirobodda premium penthaus",
+        district: "Mirobod",
+        address: "Nukus ko'chasi, Mirobod tumani",
+        priceUSD: 240000,
+        area: 185,
+        floor: "12/12",
+        rooms: 4,
+        material: "Monolit",
+        renovation: "Hi-Tech",
+        furniture: "To'liq jihozlangan",
+        aiMatch: 95,
+        verified: true,
+        metro: "«Kosmonavtlar» metrosi",
+        metroTime: "Piyoda ~9 daqiqa",
+        school: "110-maktab",
+        schoolTime: "Piyoda ~5 daqiqa",
+        lat: 41.2932,
+        lng: 69.2741,
+        desc: "Shahar manzarali terassa va aqlli uy tizimiga ega hashamatli xonadon.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80"
+        }
+      },
+      {
+        id: 6,
+        deal: 'buy',
+        title: "Shayxontohurda shinam 3 xona",
+        district: "Shayxontohur",
+        address: "Labzak ko'chasi, Shayxontohur",
+        priceUSD: 98000,
+        area: 84,
+        floor: "6/9",
+        rooms: 3,
+        material: "G'isht",
+        renovation: "Yevroremont",
+        furniture: "Jihozlangan",
+        aiMatch: 88,
+        verified: true,
+        metro: "«Abdulla Qodiriy» metrosi",
+        metroTime: "Piyoda ~10 daqiqa",
+        school: "41-maktab",
+        schoolTime: "Piyoda ~4 daqiqa",
+        lat: 41.3214,
+        lng: 69.2588,
+        desc: "Anhor bo'yi sayilgohiga yaqin, oilaviy yashash uchun ideal tanlov.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=80"
+        }
+      },
+      {
+        id: 7,
+        deal: 'buy',
+        title: "Chilonzorda qulay 1 xonali uy",
+        district: "Chilonzor",
+        address: "Chilonzor 5-kvartal",
+        priceUSD: 48000,
+        area: 42,
+        floor: "2/4",
+        rooms: 1,
+        material: "G'isht",
+        renovation: "Yaxshi",
+        furniture: "Jihozlangan",
+        aiMatch: 86,
+        verified: true,
+        metro: "«Novza» metrosi",
+        metroTime: "Piyoda ~7 daqiqa",
+        school: "103-maktab",
+        schoolTime: "Piyoda ~3 daqiqa",
+        lat: 41.2812,
+        lng: 69.2189,
+        desc: "Yosh oilalar yoki investitsiya uchun tayyor ijara daromadli xonadon.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80"
+        }
+      },
+      {
+        id: 8,
+        deal: 'buy',
+        title: "Tashkent City yaqinida 3 xona",
+        district: "Shayxontohur",
+        address: "Furqat ko'chasi, 12",
+        priceUSD: 168000,
+        area: 110,
+        floor: "8/16",
+        rooms: 3,
+        material: "Monolit",
+        renovation: "Mualliflik dizayni",
+        furniture: "To'liq jihozlangan",
+        aiMatch: 94,
+        verified: true,
+        metro: "«Xalqlar Do'stligi» metrosi",
+        metroTime: "Piyoda ~5 daqiqa",
+        school: "113-maktab",
+        schoolTime: "Piyoda ~6 daqiqa",
+        lat: 41.3125,
+        lng: 69.2435,
+        desc: "Qo'riqlanadigan hudud, yerosti avtoturargohi va zamonaviy infratuzilma.",
+        photos: {
+          "Mehmonxona": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80"
+        }
+      }
+    ];
 
-        if (compareIds.length === 2) openCompareModal();
+    function formatPrice(usd) {
+      if (currency === 'USD') {
+        return '$' + usd.toLocaleString('en-US').replace(/,/g, ' ');
+      } else {
+        const uzs = Math.round(usd * USD_RATE);
+        return uzs.toLocaleString('en-US').replace(/,/g, ' ') + " so‘m";
+      }
     }
 
-    async function openCompareModal() {
-        if (compareIds.length < 2) {
-            alert("Iltimos, avval ro‘yxatdan 2 ta uyda «⚖️ Solishtir» tugmasini bosing!");
-            return;
-        }
+    function renderListings(list) {
+      const grid = document.getElementById('listingsGrid');
+      document.getElementById('resultsCount').textContent = `${list.length} ta e’lon topildi`;
 
-        const poiIdx = document.getElementById('filter-poi').value;
-        let payload = {ids: compareIds};
-        if (poiIdx !== '') {
-            payload.target_lat = allPois[parseInt(poiIdx)].lat;
-            payload.target_lng = allPois[parseInt(poiIdx)].lng;
-        }
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 text-gray-500 font-semibold">Hech qanday e’lon topilmadi. Filtrlarni o‘zgartirib ko‘ring.</div>`;
+        return;
+      }
 
-        const res = await fetch('/api/ai-compare', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(payload)
-        });
-        const result = await res.json();
-
-        document.getElementById('compare-body').innerHTML = `
-                <div class="verdict-banner">${result.verdict}</div>
-                <div class="compare-grid">
-                    ${renderAiCard(result.house1)}
-                    ${renderAiCard(result.house2)}
-                </div>
-            `;
-        document.getElementById('compare-modal').style.display = 'block';
-    }
-
-    function renderAiCard(h) {
-        const p = h.data;
-        const priceText = p.deal_type === 'rent' ? `$${p.price}/oy` : `$${p.price.toLocaleString()}`;
+      grid.innerHTML = list.map(item => {
+        const firstPhoto = Object.values(item.photos)[0];
+        const isFav = favorites.has(item.id);
         return `
-                <div class="ai-score-card">
-                    <img src="${p.main_image}" style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
-                    <div class="score-circle">AI Ball: ${h.score} / 100</div>
-                    <h3>${p.title}</h3>
-                    <p style="font-size:20px; font-weight:800; color:var(--primary); margin:6px 0;">${priceText} ($${p.price_per_sqm}/m²)</p>
-                    <p>📐 ${p.rooms} xona • ${p.area} m² • ${p.floor}/${p.total_floors}-qavat</p>
-                    <p>🏫 Maktab: <b>${p.nearby.maktab.km} km</b> | 🧸 Bog‘cha: <b>${p.nearby.bogcha.km} km</b></p>
-                    <p>🛒 Do‘kon: <b>${p.nearby.dokon.km} km</b> | 🏭 Zavod: <b>${p.nearby.zavod.km} km</b></p>
-                    <h4 style="margin-top:12px;">AI Tahlil afzalliklari:</h4>
-                    <ul style="padding-left:18px; margin-top:6px; line-height:1.6;">
-                        ${h.reasons.map(r => `<li>✅ ${r}</li>`).join('')}
-                    </ul>
+          <div onclick="openPropertyDetail(${item.id})" class="group bg-white dark:bg-[#0f1522] rounded-2xl overflow-hidden border border-gray-200 dark:border-gray-800/90 hover:border-emerald-500/60 shadow-sm hover:shadow-xl transition-all duration-200 cursor-pointer flex flex-col">
+            <!-- Image Header -->
+            <div class="relative h-56 overflow-hidden bg-gray-900">
+              <img src="${firstPhoto}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+
+              <!-- AI Match Badge -->
+              <div class="absolute top-3 left-3 flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500 text-gray-950 font-extrabold text-xs shadow">
+                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                <span>AI Moslik: ${item.aiMatch}%</span>
+              </div>
+
+              <!-- Favorite Heart (Dark rounded button matching 1st screenshot) -->
+              <button onclick="event.stopPropagation(); toggleFavorite(${item.id})" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#0b0f17]/75 hover:bg-[#0b0f17] backdrop-blur-md flex items-center justify-center hover:scale-110 transition">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-emerald-500 text-emerald-500' : 'text-white'}"></i>
+              </button>
+
+              <!-- Verified Badge -->
+              ${item.verified ? `
+                <div class="absolute bottom-3 left-3 flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 dark:bg-[#0b0f17]/85 backdrop-blur-md text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span>Tekshirilgan</span>
                 </div>
-            `;
+              ` : ''}
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="text-2xl font-extrabold text-emerald-500 mb-1">${formatPrice(item.priceUSD)}</div>
+                <h3 class="font-bold text-base line-clamp-1 group-hover:text-emerald-400 transition">${item.title}</h3>
+                <p class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-1">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i>
+                  <span class="truncate">${item.address}</span>
+                </p>
+              </div>
+
+              <!-- Specs row -->
+              <div class="flex items-center gap-3 text-xs font-medium text-gray-600 dark:text-gray-400 pt-2.5 border-t border-gray-100 dark:border-gray-800/80">
+                <span class="flex items-center gap-1"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i> ${item.area} m²</span>
+                <span class="flex items-center gap-1"><i data-lucide="layers" class="w-3.5 h-3.5"></i> ${item.floor} qavat</span>
+                <span class="flex items-center gap-1"><i data-lucide="door-open" class="w-3.5 h-3.5"></i> ${item.rooms} xona</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+      updateMapMarkers(list);
     }
 
-    function openFullMapModal() {
-        document.getElementById('map-modal').style.display = 'block';
-        setTimeout(() => {
-            if (fullMapInstance) fullMapInstance.remove();
-            fullMapInstance = L.map('full-leaflet-map').setView([41.3111, 69.2797], 12);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap'
-            }).addTo(fullMapInstance);
+    function openPropertyDetail(id) {
+      const item = properties.find(p => p.id === id);
+      if (!item) return;
 
-            allProperties.forEach(p => {
-                const priceText = p.deal_type === 'rent' ? `$${p.price}/oy` : `$${p.price.toLocaleString()}`;
-                L.marker([p.lat, p.lng]).addTo(fullMapInstance)
-                    .bindPopup(`
-                            <div style="width:200px;">
-                                <img src="${p.main_image}" style="width:100%; height:100px; object-fit:cover; border-radius:6px;">
-                                <b>${p.title}</b><br>
-                                <span style="color:#16a34a; font-weight:bold;">${priceText}</span><br>
-                                🏫 Maktab: ${p.nearby.maktab.km} km<br>
-                                <button onclick="closeModal('map-modal'); openDetailModal(${p.id})" style="margin-top:6px; width:100%; padding:5px; background:#16a34a; color:#fff; border:none; border-radius:6px; cursor:pointer;">Ichiga kirish</button>
-                            </div>
-                        `);
-            });
-        }, 150);
+      const photoEntries = Object.entries(item.photos);
+      document.getElementById('modalMainImage').src = photoEntries[0][1];
+      document.getElementById('modalAiBadge').innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>AI Moslik: ${item.aiMatch}%</span>`;
+      document.getElementById('modalTitle').textContent = item.title;
+      document.getElementById('modalAddress').innerHTML = `<i data-lucide="map-pin" class="w-4 h-4 text-emerald-500"></i><span>${item.address}</span>`;
+      document.getElementById('modalPrice').textContent = formatPrice(item.priceUSD);
+
+      const uzsTotal = Math.round(item.priceUSD * USD_RATE).toLocaleString('en-US').replace(/,/g, ' ');
+      document.getElementById('modalSubPrice').textContent = `${uzsTotal} so‘m • 1 USD = ${USD_RATE.toLocaleString('en-US').replace(/,/g, ' ')} so‘m`;
+
+      document.getElementById('modalArea').textContent = `${item.area} m²`;
+      document.getElementById('modalFloor').textContent = item.floor;
+      document.getElementById('modalRooms').textContent = item.rooms;
+      document.getElementById('modalMaterial').textContent = item.material;
+      document.getElementById('modalDesc').textContent = item.desc;
+      document.getElementById('modalRenovation').textContent = item.renovation;
+      document.getElementById('modalFurniture').textContent = item.furniture;
+      document.getElementById('modalMetro').textContent = item.metro;
+      document.getElementById('modalMetroTime').textContent = item.metroTime;
+      document.getElementById('modalSchool').textContent = item.school;
+      document.getElementById('modalSchoolTime').textContent = item.schoolTime;
+
+      const tabsContainer = document.getElementById('roomTabs');
+      tabsContainer.innerHTML = photoEntries.map(([roomName, url], idx) => `
+        <button
+          onclick="switchRoomPhoto(this, '${url}')"
+          class="room-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition ${idx === 0 ? 'bg-emerald-500 text-gray-950' : 'bg-gray-100 dark:bg-[#141b29] text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-800'}"
+        >
+          ${roomName}
+        </button>
+      `).join('');
+
+      switchDetailTab('general');
+      openModal('detailModal');
+      lucide.createIcons();
     }
 
-    function openAddModal() {
-        document.getElementById('add-modal').style.display = 'block';
-        setTimeout(() => {
-            if (pickerMapInstance) pickerMapInstance.remove();
-            pickerMapInstance = L.map('picker-map').setView([41.3111, 69.2797], 12);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(pickerMapInstance);
-
-            let marker = L.marker([41.3111, 69.2797]).addTo(pickerMapInstance);
-            pickerMapInstance.on('click', (e) => {
-                const {lat, lng} = e.latlng;
-                marker.setLatLng([lat, lng]);
-                document.getElementById('new-lat').value = lat.toFixed(5);
-                document.getElementById('new-lng').value = lng.toFixed(5);
-                document.getElementById('picked-coords-text').textContent = `Tanlangan aniq lokatsiya: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-            });
-        }, 150);
+    function switchDetailTab(tab) {
+      ['general', 'commute', 'amenities'].forEach(t => {
+        document.getElementById(`detailSection${t.charAt(0).toUpperCase() + t.slice(1)}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`dTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        btn.className = t === tab
+          ? 'py-2 rounded-lg bg-white dark:bg-[#1e2738] text-gray-900 dark:text-white shadow-sm transition'
+          : 'py-2 rounded-lg text-gray-500 hover:text-gray-900 dark:hover:text-white transition';
+      });
     }
 
-    function fileToBase64(file) {
-        return new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
+    function switchRoomPhoto(btn, url) {
+      document.getElementById('modalMainImage').src = url;
+      document.querySelectorAll('.room-tab-btn').forEach(b => {
+        b.className = 'room-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-gray-100 dark:bg-[#141b29] text-gray-600 dark:text-gray-300';
+      });
+      btn.className = 'room-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition bg-emerald-500 text-gray-950';
+    }
+
+    function initMap() {
+      if (mapInstance) return;
+      mapInstance = L.map('tashkentMap').setView([41.305, 69.275], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(mapInstance);
+      markersLayer = L.layerGroup().addTo(mapInstance);
+      updateMapMarkers(properties);
+    }
+
+    function updateMapMarkers(list) {
+      if (!markersLayer) return;
+      markersLayer.clearLayers();
+      list.forEach(item => {
+        const icon = L.divIcon({
+          className: 'custom-div-icon',
+          html: `<div class="price-marker">${formatPrice(item.priceUSD)}</div>`,
+          iconSize: [80, 28],
+          iconAnchor: [40, 14]
         });
+        const marker = L.marker([item.lat, item.lng], { icon });
+        marker.on('click', () => openPropertyDetail(item.id));
+        markersLayer.addLayer(marker);
+      });
     }
 
-    async function submitProperty(e) {
-        e.preventDefault();
-        const itemsRaw = document.getElementById('new-items').value;
-        const itemsList = itemsRaw ? itemsRaw.split(',').map(s => s.trim()) : ["Asosiy jihozlar"];
+    function setViewMode(mode) {
+      viewMode = mode;
+      const workspace = document.getElementById('workspaceContainer');
+      const listingsWrapper = document.getElementById('listingsWrapper');
+      const listingsGrid = document.getElementById('listingsGrid');
+      const mapWrapper = document.getElementById('mapWrapper');
+      const hero = document.getElementById('heroBanner');
 
-        const roomLabels = ["🚪 Kirish xonasi", "🛋️ Mehmonxona", "🛏️ Yotoqxona", "🍳 Oshxona", "🚿 Vanna va hojatxona", "🌇 Balkon", "🛗 Lift"];
-        const photoInput = document.getElementById('new-photos');
-        let uploadedImages = [];
-        if (photoInput.files && photoInput.files.length > 0) {
-            for (let i = 0; i < photoInput.files.length; i++) {
-                const b64 = await fileToBase64(photoInput.files[i]);
-                uploadedImages.push({
-                    name: roomLabels[i] || `${i + 1}-xona rasmi`,
-                    url: b64
-                });
-            }
-        }
+      ['viewListBtn', 'viewMapBtn', 'viewSplitBtn'].forEach(id => {
+        document.getElementById(id).className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition';
+      });
 
-        const dimsRaw = document.getElementById('new-room-dims').value;
-        let roomDims = [];
-        if (dimsRaw) {
-            roomDims = dimsRaw.split(',').map(part => {
-                const pieces = part.trim().split(' ');
-                return {room: pieces[0] || "Xona", size: pieces.slice(1).join(' ') || "15 m²"};
-            });
-        } else {
-            const totalArea = parseFloat(document.getElementById('new-area').value) || 60;
-            roomDims = [
-                {room: "Mehmonxona", size: `${Math.round(totalArea * 0.35)} m²`},
-                {room: "Yotoqxona", size: `${Math.round(totalArea * 0.25)} m²`},
-                {room: "Oshxona", size: `${Math.round(totalArea * 0.20)} m²`},
-                {room: "Vanna va balkon", size: `${Math.round(totalArea * 0.20)} m²`}
-            ];
-        }
+      const activeBtn = mode === 'list' ? 'viewListBtn' : mode === 'map' ? 'viewMapBtn' : 'viewSplitBtn';
+      document.getElementById(activeBtn).className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-[#1e2738] text-gray-900 dark:text-white shadow-sm transition';
 
-        const mainImg = uploadedImages.length > 0 ? uploadedImages[0].url : "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80";
-        const extImg = uploadedImages.length > 1 ? uploadedImages[1].url : mainImg;
-
-        const payload = {
-            deal_type: document.getElementById('new-deal-type').value,
-            build_status: document.getElementById('new-build-status').value,
-            title: document.getElementById('new-title').value,
-            district: document.getElementById('new-district').value,
-            price: document.getElementById('new-price').value,
-            rooms: document.getElementById('new-rooms').value,
-            area: document.getElementById('new-area').value,
-            floor: document.getElementById('new-floor').value,
-            total_floors: document.getElementById('new-total-floors').value,
-            address: document.getElementById('new-address').value,
-            lat: document.getElementById('new-lat').value,
-            lng: document.getElementById('new-lng').value,
-            main_image: mainImg,
-            exterior_image: extImg,
-            room_images: uploadedImages,
-            room_dimensions: roomDims,
-            included_items: itemsList,
-            owner_name: document.getElementById('new-owner-name').value || "Uy egasi",
-            owner_phone: document.getElementById('new-phone').value,
-            description: "Uy egasidan to‘g‘ridan-to‘g‘ri e'lon."
-        };
-
-        const res = await fetch('/api/properties', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(payload)
-        });
-
-        if (res.ok) {
-            closeModal('add-modal');
-            document.getElementById('add-property-form').reset();
-            alert("E'loningiz barcha xona rasmlari va lokatsiyasi bilan joylandi!");
-            loadProperties();
-        }
+      if (mode === 'list') {
+        hero.classList.remove('hidden');
+        workspace.className = 'grid grid-cols-1 gap-6';
+        listingsWrapper.classList.remove('hidden');
+        listingsGrid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+        mapWrapper.classList.add('hidden');
+      } else if (mode === 'map') {
+        hero.classList.add('hidden');
+        workspace.className = 'grid grid-cols-1 gap-6';
+        listingsWrapper.classList.add('hidden');
+        mapWrapper.classList.remove('hidden');
+        initMap();
+        setTimeout(() => mapInstance.invalidateSize(), 150);
+      } else if (mode === 'split') {
+        hero.classList.add('hidden');
+        workspace.className = 'grid grid-cols-1 lg:grid-cols-2 gap-6';
+        listingsWrapper.classList.remove('hidden');
+        listingsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+        mapWrapper.classList.remove('hidden');
+        initMap();
+        setTimeout(() => mapInstance.invalidateSize(), 150);
+      }
     }
 
-    function closeModal(id) {
-        document.getElementById(id).style.display = 'none';
+    function setCurrency(curr) {
+      currency = curr;
+      const btnUSD = document.getElementById('btnUSD');
+      const btnUZS = document.getElementById('btnUZS');
+      if (curr === 'USD') {
+        btnUSD.className = 'px-3 py-1 rounded-full bg-white dark:bg-[#1e293b] text-gray-900 dark:text-white shadow-sm transition';
+        btnUZS.className = 'px-3 py-1 rounded-full text-gray-500 dark:text-gray-400 transition';
+      } else {
+        btnUZS.className = 'px-3 py-1 rounded-full bg-white dark:bg-[#1e293b] text-gray-900 dark:text-white shadow-sm transition';
+        btnUSD.className = 'px-3 py-1 rounded-full text-gray-500 dark:text-gray-400 transition';
+      }
+      applyFilters();
     }
 
     function toggleTheme() {
-        document.body.classList.toggle('dark-theme');
-        const isDark = document.body.classList.contains('dark-theme');
-        document.getElementById('theme-toggle').textContent = isDark ? '☀️ Kunduzgi' : '🌙 Tungi';
+      const html = document.documentElement;
+      const label = document.getElementById('themeLabel');
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        label.textContent = 'Kunduzgi';
+      } else {
+        html.classList.add('dark');
+        label.textContent = 'Tungi';
+      }
     }
-</script>
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) favorites.delete(id);
+      else favorites.add(id);
+
+      const badge = document.getElementById('favCountBadge');
+      badge.textContent = favorites.size;
+      badge.classList.toggle('hidden', favorites.size === 0);
+      applyFilters();
+    }
+
+    function toggleFavoritesOnly() {
+      showFavOnly = !showFavOnly;
+      document.getElementById('favHeaderBtn').classList.toggle('text-emerald-500', showFavOnly);
+      applyFilters();
+    }
+
+    function setFilterDeal(deal) {
+      filterDeal = deal;
+      document.getElementById('filterBuyBtn').className = deal === 'buy' ? 'py-2 rounded-lg text-sm font-bold bg-white dark:bg-[#1e2738] shadow-sm' : 'py-2 rounded-lg text-sm font-bold text-gray-500';
+      document.getElementById('filterRentBtn').className = deal === 'rent' ? 'py-2 rounded-lg text-sm font-bold bg-white dark:bg-[#1e2738] shadow-sm' : 'py-2 rounded-lg text-sm font-bold text-gray-500';
+      updateFilterCountPreview();
+    }
+
+    function selectFilterRooms(r) {
+      filterRooms = r;
+      document.querySelectorAll('.room-filter-btn').forEach(btn => {
+        if (btn.dataset.room === r) {
+          btn.className = 'room-filter-btn py-2 rounded-lg text-xs font-bold border border-emerald-500 bg-emerald-500/15 text-emerald-500';
+        } else {
+          btn.className = 'room-filter-btn py-2 rounded-lg text-xs font-bold border border-gray-200 dark:border-gray-700';
+        }
+      });
+      updateFilterCountPreview();
+    }
+
+    function getFilteredList() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const district = document.getElementById('filterDistrict').value;
+      const verifiedOnly = document.getElementById('filterVerified').checked;
+      const minP = parseFloat(document.getElementById('filterMinPrice').value) || 0;
+      const maxP = parseFloat(document.getElementById('filterMaxPrice').value) || Infinity;
+
+      return properties.filter(item => {
+        if (showFavOnly && !favorites.has(item.id)) return false;
+        if (verifiedOnly && !item.verified) return false;
+        if (district !== 'all' && item.district !== district) return false;
+        if (filterRooms !== 'all') {
+          if (filterRooms === '4+' && item.rooms < 4) return false;
+          if (filterRooms !== '4+' && item.rooms !== parseInt(filterRooms)) return false;
+        }
+        if (item.priceUSD < minP || item.priceUSD > maxP) return false;
+        if (q && !(item.title.toLowerCase().includes(q) || item.address.toLowerCase().includes(q) || item.district.toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    function updateFilterCountPreview() {
+      const count = getFilteredList().length;
+      document.getElementById('applyFilterSubmitBtn').textContent = `Qo‘llash (${count} ta uy)`;
+    }
+
+    function applyFilters() {
+      const filtered = getFilteredList();
+      document.getElementById('applyFilterSubmitBtn').textContent = `Qo‘llash (${filtered.length} ta uy)`;
+      renderListings(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterDistrict').value = 'all';
+      document.getElementById('filterVerified').checked = false;
+      document.getElementById('filterMinPrice').value = '';
+      document.getElementById('filterMaxPrice').value = '';
+      selectFilterRooms('all');
+      showFavOnly = false;
+      applyFilters();
+    }
+
+    function selectPostDeal(type) {
+      postDealType = type;
+      const buyCard = document.getElementById('postCardBuy');
+      const rentCard = document.getElementById('postCardRent');
+      const checkBuy = document.getElementById('checkBuyIcon');
+      const checkRent = document.getElementById('checkRentIcon');
+
+      if (type === 'buy') {
+        buyCard.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 cursor-pointer relative transition';
+        rentCard.className = 'p-4 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-gray-600 cursor-pointer relative transition';
+        checkBuy.classList.remove('hidden');
+        checkRent.classList.add('hidden');
+      } else {
+        rentCard.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-500/10 cursor-pointer relative transition';
+        buyCard.className = 'p-4 rounded-2xl border border-gray-200 dark:border-gray-800 hover:border-gray-600 cursor-pointer relative transition';
+        checkRent.classList.remove('hidden');
+        checkBuy.classList.add('hidden');
+      }
+    }
+
+    function changePostStep(delta) {
+      if (postStep === 3 && delta === 1) {
+        submitNewAd();
+        return;
+      }
+      postStep = Math.min(3, Math.max(1, postStep + delta));
+
+      [1, 2, 3].forEach(s => {
+        document.getElementById(`postStep${s}`).classList.toggle('hidden', s !== postStep);
+        const badge = document.getElementById(`stepBadge${s}`);
+        if (s <= postStep) {
+          badge.className = 'w-6 h-6 rounded-full bg-emerald-500 text-gray-950 font-extrabold text-xs flex items-center justify-center';
+        } else {
+          badge.className = 'w-6 h-6 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-500 font-bold text-xs flex items-center justify-center';
+        }
+      });
+
+      document.getElementById('postStepCounter').textContent = `${postStep} / 3 qadam`;
+      const prevBtn = document.getElementById('postPrevBtn');
+      prevBtn.classList.toggle('opacity-50', postStep === 1);
+      prevBtn.classList.toggle('pointer-events-none', postStep === 1);
+      document.getElementById('postNextBtn').textContent = postStep === 3 ? "E'lonni joylash ✓" : "Keyingi qadam →";
+    }
+
+    function submitNewAd() {
+      const title = document.getElementById('newAdTitle').value || "Yangi shinam xonadon";
+      const district = document.getElementById('newAdDistrict').value;
+      const address = document.getElementById('newAdAddress').value || `${district} tumani`;
+      const priceUSD = parseInt(document.getElementById('newAdPrice').value) || 85000;
+      const rooms = parseInt(document.getElementById('newAdRooms').value) || 3;
+      const area = parseInt(document.getElementById('newAdArea').value) || 85;
+      const floor = document.getElementById('newAdFloor').value || "4/9";
+      const img = document.getElementById('newAdImage').value || "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80";
+      const desc = document.getElementById('newAdDesc').value || "Mulkdordan yangi joylashtirilgan e’lon.";
+
+      properties.unshift({
+        id: Date.now(),
+        deal: postDealType,
+        title,
+        district,
+        address,
+        priceUSD,
+        area,
+        floor,
+        rooms,
+        material: "Monolit",
+        renovation: "Yevroremont",
+        furniture: "Jihozlangan",
+        aiMatch: 91,
+        verified: true,
+        metro: "Yaqin metro bekati",
+        metroTime: "Piyoda ~7 daqiqa",
+        school: "Yaqin maktab",
+        schoolTime: "Piyoda ~5 daqiqa",
+        lat: 41.30 + (Math.random() - 0.5) * 0.04,
+        lng: 69.27 + (Math.random() - 0.5) * 0.04,
+        desc,
+        photos: { "Asosiy ko'rinish": img }
+      });
+
+      closeModal('postAdModal');
+      postStep = 1;
+      changePostStep(0);
+      applyFilters();
+    }
+
+    function requestDiscount() {
+      const offer = prompt("Mulkdorga qanday narx taklif qilasiz? ($ USD da kiriting):");
+      if (offer) {
+        alert(`$${offer} lik chegirma taklifingiz mulkdorga yuborildi!`);
+      }
+    }
+
+    function bookViewing() {
+      const dt = document.getElementById('visitDateInput').value;
+      if (!dt) {
+        alert("Iltimos, sana va vaqtni tanlang.");
+        return;
+      }
+      alert("Ko‘rishga yozilish so‘rovingiz mulkdorga yuborildi!");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    renderListings(properties);
+  </script>
 </body>
 </html>

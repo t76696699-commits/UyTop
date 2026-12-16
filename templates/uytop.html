@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UyTop — Hayotingizga mos uyni toping</title>
+    <link rel="stylesheet" href="uytop.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<header>
+    <div class="container nav-inner">
+        <a href="#top" class="brand" id="top">
+            <span class="brand-icon">⌂</span>
+            <span>UyTop</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Asosiy menyu">
+            <a href="#top" class="nav-link active">Bosh sahifa</a>
+            <a href="#lifestyle" class="nav-link">Xarita</a>
+            <a href="#listings" class="nav-link" data-filter="sale">Sotib olish</a>
+            <a href="#listings" class="nav-link" data-filter="rent">Ijara</a>
+            <a href="#listings" class="nav-link" id="compareNavLink">Taqqoslash (0)</a>
+            <a href="#footer" class="nav-link">Xizmatlar</a>
+        </nav>
+
+        <div class="nav-actions">
+            <button type="button" class="btn btn-sm" id="themeToggle">☀️ Tonggi</button>
+            <button type="button" class="btn btn-sm" id="favCounterBtn">❤ <span id="favCount">0</span></button>
+            <button type="button" class="btn btn-primary btn-sm" id="postAdBtn">E‘lon berish</button>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <section class="hero" id="lifestyle">
+        <div class="hero-eyebrow">✦ Aqlli yo‘l vaqti tahlili • Toshkent</div>
+        <h1>Shunchaki uy emas — <span>o‘zingizga qulay hayot tarzi.</span></h1>
+        <p class="hero-subtitle">
+            Boshqalar uyni ko‘rsatadi. UyTop ish joyingiz, farzandingiz maktabi va yo‘l vaqtingizga qarab eng mos uyni topib beradi.
+        </p>
+
+        <div class="lifestyle-panel">
+            <div class="lifestyle-header">
+                <div class="lifestyle-title">🧭 Mening hayot tarzim</div>
+                <span style="font-size: 0.82rem; color: var(--text-muted);" id="activeSummary">
+            Tashkent City • Prezident maktabi • moshina
+          </span>
+            </div>
+
+            <div class="lifestyle-grid">
+                <div class="field">
+                    <label for="workSelect">Ish joyi / universitet</label>
+                    <select id="workSelect">
+                        <option value="Tashkent City" selected>Tashkent City</option>
+                        <option value="IT Park">IT Park</option>
+                        <option value="Tibbiyot akademiyasi">Tibbiyot akademiyasi</option>
+                        <option value="Westminster universiteti">Westminster universiteti</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="schoolSelect">Maktab / bog‘cha</label>
+                    <select id="schoolSelect">
+                        <option value="Prezident maktabi" selected>Prezident maktabi</option>
+                        <option value="300-maktab">300-maktab</option>
+                        <option value="Sehriyo bog‘chasi">Sehriyo bog‘chasi</option>
+                    </select>
+                </div>
+
+
+
+                <div class="field">
+                    <label>&nbsp;</label>
+                    <button type="button" class="btn btn-primary" id="mapViewBtn">🗺 Xaritada ko‘rish</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="listings-section" id="listings">
+        <div class="section-top">
+            <h2>Sizga eng mos uylar</h2>
+            <div class="filter-tabs">
+                <button type="button" class="filter-chip active" data-type="all">Yangi</button>
+                <button type="button" class="filter-chip" data-type="sale">Top</button>
+                <button type="button" class="filter-chip" data-type="rent">Arzon</button>
+            </div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+</main>
+
+<footer id="footer">
+    <div class="container footer-inner">
+        <div>
+            <strong>UyTop</strong> © 2026 UyTop. Hayotingizga mos uyni toping.
+        </div>
+        <div class="footer-links">
+            <a href="#top">Bosh sahifa</a>
+            <a href="#listings" data-filter="sale">Sotib olish</a>
+            <a href="#listings" data-filter="rent">Ijara</a>
+            <a href="#lifestyle">Xizmatlar</a>
+        </div>
+    </div>
+</footer>
+
+<div class="modal-backdrop" id="infoModal" aria-hidden="true">
+    <div class="modal-card">
+        <div class="modal-header">
+            <h3 id="modalTitle">Ma‘lumot</h3>
+            <button type="button" class="btn btn-sm" id="closeModalBtn">✕</button>
+        </div>
+        <p class="modal-text" id="modalBody"></p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="confirmModalBtn">Tushunarli</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const properties = [
+        {
+            id: 1,
+            title: "Tashkent City rezidensiyasi",
+            district: "Mirobod",
+            rooms: 3,
+            area: 85,
+            match: 76,
+            price: "$120 000",
+            type: "sale",
+            posted: "Bugun 10:30",
+            commute: {
+                moshina: "Ish joyingizga 6 daqiqa (moshina), maktabgacha 19 daqiqa, metroga 4 daqiqa piyoda.",
+                metro: "Ish joyingizga 14 daqiqa (metro + piyoda), maktabgacha 24 daqiqa, metroga 4 daqiqa.",
+                piyoda: "Ish joyingizga 22 daqiqa piyoda, maktabgacha 32 daqiqa, metroga 4 daqiqa piyoda."
+            },
+            whyFit: "Markaziy joylashuv va tezkor transport bog‘lamasi tufayli kundalik yo‘l vaqtingiz minimal darajada."
+        },
+        {
+            id: 2,
+            title: "Shayxontohur, Oybek yaqinida",
+            district: "Shayxontohur",
+            rooms: 2,
+            area: 60,
+            match: 76,
+            price: "$88 000",
+            type: "sale",
+            posted: "Bugun 10:00",
+            commute: {
+                moshina: "Ish joyingizga 11 daqiqa (moshina), maktabgacha 13 daqiqa, metroga 4 daqiqa piyoda.",
+                metro: "Ish joyingizga 15 daqiqa (metro), maktabgacha 18 daqiqa, metroga 4 daqiqa.",
+                piyoda: "Ish joyingizga 28 daqiqa piyoda, maktabgacha 21 daqiqa, metroga 4 daqiqa piyoda."
+            },
+            whyFit: "Maktabga yaqinligi va metro bekatigacha 4 daqiqalik piyoda yo‘l uni qulay variantga aylantiradi."
+        },
+        {
+            id: 3,
+            title: "Minor yaqinida yangi uy",
+            district: "Shayxontohur",
+            rooms: 2,
+            area: 62,
+            match: 75,
+            price: "$95 000",
+            type: "sale",
+            posted: "Kecha 18:40",
+            commute: {
+                moshina: "Ish joyingizga 11 daqiqa (moshina), maktabgacha 13 daqiqa, metroga 5 daqiqa piyoda.",
+                metro: "Ish joyingizga 17 daqiqa (metro), maktabgacha 19 daqiqa, metroga 5 daqiqa.",
+                piyoda: "Ish joyingizga 30 daqiqa piyoda, maktabgacha 22 daqiqa, metroga 5 daqiqa piyoda."
+            },
+            whyFit: "Yangi majmua, tasdiqlangan mulkdor va barqaror yo‘l vaqti 75% moslik ko‘rsatkichini beradi."
+        },
+        {
+            id: 4,
+            title: "Amir Temur Xiyoboni, 2 xona",
+            district: "Yakkasaroy",
+            rooms: 2,
+            area: 70,
+            match: 74,
+            price: "$700/oy",
+            type: "rent",
+            posted: "Bugun 09:50",
+            commute: {
+                moshina: "Ish joyingizga 7 daqiqa (moshina), maktabgacha 21 daqiqa, metroga 3 daqiqa piyoda.",
+                metro: "Ish joyingizga 12 daqiqa (metro), maktabgacha 25 daqiqa, metroga 3 daqiqa.",
+                piyoda: "Ish joyingizga 24 daqiqa piyoda, maktabgacha 35 daqiqa, metroga 3 daqiqa piyoda."
+            },
+            whyFit: "Metroga eng yaqin nuqtalardan biri hamda ish markaziga qisqa yo‘l bilan ajralib turadi."
+        },
+        {
+            id: 5,
+            title: "Yakkasaroy hovli-uy",
+            district: "Yakkasaroy",
+            rooms: 5,
+            area: 210,
+            match: 63,
+            price: "$185 000",
+            type: "sale",
+            posted: "2 kun oldin",
+            commute: {
+                moshina: "Ish joyingizga 10 daqiqa (moshina), maktabgacha 23 daqiqa, metroga 9 daqiqa piyoda.",
+                metro: "Ish joyingizga 21 daqiqa (metro + piyoda), maktabgacha 29 daqiqa, metroga 9 daqiqa.",
+                piyoda: "Ish joyingizga 36 daqiqa piyoda, maktabgacha 40 daqiqa, metroga 9 daqiqa piyoda."
+            },
+            whyFit: "Katta oila uchun keng maydon (210 m²) taklif etadi, biroq maktabgacha yo‘l biroz uzoqroq."
+        },
+        {
+            id: 6,
+            title: "Chilonzor 3 xonali",
+            district: "Chilonzor",
+            rooms: 3,
+            area: 78,
+            match: 62,
+            price: "$650/oy",
+            type: "rent",
+            posted: "Kecha 20:15",
+            commute: {
+                moshina: "Ish joyingizga 18 daqiqa (moshina), maktabgacha 20 daqiqa, metroga 5 daqiqa piyoda.",
+                metro: "Ish joyingizga 19 daqiqa (metro), maktabgacha 24 daqiqa, metroga 5 daqiqa.",
+                piyoda: "Ish joyingizga 42 daqiqa piyoda, maktabgacha 33 daqiqa, metroga 5 daqiqa piyoda."
+            },
+            whyFit: "Qulay ijara narxi va 3 xonali reja, lekin tanlangan ish nuqtasigacha yo‘l vaqti o‘rtacha."
+        }
+    ];
+
+    let state = {
+        transport: "moshina",
+        filterType: "all",
+        compareIds: new Set(),
+        favoriteIds: new Set(),
+        openWhyIds: new Set()
+    };
+
+    const cardsGrid = document.getElementById("cardsGrid");
+    const compareNavLink = document.getElementById("compareNavLink");
+    const favCountEl = document.getElementById("favCount");
+    const activeSummary = document.getElementById("activeSummary");
+    const workSelect = document.getElementById("workSelect");
+    const schoolSelect = document.getElementById("schoolSelect");
+
+    function updateSummary() {
+        activeSummary.textContent = `${workSelect.value} • ${schoolSelect.value} • ${state.transport}`;
+    }
+
+    function renderCards() {
+        const filtered = properties.filter((item) => {
+            if (state.filterType === "all") return true;
+            return item.type === state.filterType;
+        });
+
+        cardsGrid.innerHTML = filtered.map((item) => {
+            const isCompared = state.compareIds.has(item.id);
+            const isFav = state.favoriteIds.has(item.id);
+            const isWhyOpen = state.openWhyIds.has(item.id);
+
+            return `
+          <article class="property-card" data-id="${item.id}">
+            <div class="card-visual">
+              <div class="visual-top">
+                <span class="match-pill">${item.match}% mos</span>
+                <span class="posted-time">${item.posted}</span>
+              </div>
+              <div class="price-row">
+                <span class="price-value">${item.price}</span>
+                <span class="district-tag">${item.district}</span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <h3 class="card-title">${item.title}</h3>
+              <div class="specs-line">${item.district} • ${item.rooms} xona • ${item.area} m²</div>
+
+              <div class="trust-badges">
+                <span class="trust-badge">✓ Uy egasi tasdiqlangan</span>
+                <span class="trust-badge">✦ Dubl e‘lonlardan tozalangan</span>
+              </div>
+
+              <div class="commute-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+                  <strong style="color:var(--text-primary); font-size:0.8rem;">Yo‘l hisobi (${state.transport})</strong>
+                  <button type="button" class="btn-ghost why-btn" data-id="${item.id}">
+                    Nega ${item.match}% mos?
+                  </button>
+                </div>
+                <p>${item.commute[state.transport]}</p>
+                <div class="why-fit-note ${isWhyOpen ? "open" : ""}">${item.whyFit}</div>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <button type="button" class="btn btn-sm btn-compare compare-btn ${isCompared ? "btn-primary" : ""}" data-id="${item.id}">
+                ${isCompared ? "✓ Taqqoslashda" : "Taqqoslashga qo‘shish"}
+              </button>
+              <button type="button" class="btn btn-sm fav-btn ${isFav ? "active" : ""}" data-id="${item.id}" aria-label="Sevimlilarga qo‘shish">
+                ${isFav ? "❤" : "♡"}
+              </button>
+              <button type="button" class="btn btn-sm detail-btn" data-id="${item.id}">Batafsil</button>
+            </div>
+          </article>
+        `;
+        }).join("");
+
+        compareNavLink.textContent = `Taqqoslash (${state.compareIds.size})`;
+        favCountEl.textContent = state.favoriteIds.size;
+    }
+
+    // Переключатель транспорта
+    document.querySelectorAll(".transport-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".transport-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            state.transport = btn.dataset.transport;
+            updateSummary();
+            renderCards();
+        });
+    });
+
+    workSelect.addEventListener("change", updateSummary);
+    schoolSelect.addEventListener("change", updateSummary);
+
+    function setFilter(type) {
+        state.filterType = type;
+        document.querySelectorAll(".filter-chip").forEach((chip) => {
+            chip.classList.toggle("active", chip.dataset.type === type);
+        });
+        renderCards();
+    }
+
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+        chip.addEventListener("click", () => setFilter(chip.dataset.type));
+    });
+
+    document.querySelectorAll("[data-filter]").forEach((link) => {
+        link.addEventListener("click", () => {
+            setFilter(link.dataset.filter);
+        });
+    });
+
+    // Делегирование кликов по карточкам
+    cardsGrid.addEventListener("click", (e) => {
+        const whyBtn = e.target.closest(".why-btn");
+        if (whyBtn) {
+            const id = Number(whyBtn.dataset.id);
+            if (state.openWhyIds.has(id)) state.openWhyIds.delete(id);
+            else state.openWhyIds.add(id);
+            renderCards();
+            return;
+        }
+
+        const compareBtn = e.target.closest(".compare-btn");
+        if (compareBtn) {
+            const id = Number(compareBtn.dataset.id);
+            if (state.compareIds.has(id)) state.compareIds.delete(id);
+            else state.compareIds.add(id);
+            renderCards();
+            return;
+        }
+
+        const favBtn = e.target.closest(".fav-btn");
+        if (favBtn) {
+            const id = Number(favBtn.dataset.id);
+            if (state.favoriteIds.has(id)) state.favoriteIds.delete(id);
+            else state.favoriteIds.add(id);
+            renderCards();
+            return;
+        }
+
+        const detailBtn = e.target.closest(".detail-btn");
+        if (detailBtn) {
+            const id = Number(detailBtn.dataset.id);
+            const item = properties.find((p) => p.id === id);
+            if (item) {
+                openModal(
+                    `${item.title} (${item.price})`,
+                    `${item.district} tumani • ${item.rooms} xona • ${item.area} m² • Moslik: ${item.match}%. ${item.commute[state.transport]} Uy egasi tasdiqlangan va dubl e‘lonlardan tozalangan.`
+                );
+            }
+        }
+    });
+
+    // Тема Tonggi / Tungi
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("light-theme");
+        const isLight = document.body.classList.contains("light-theme");
+        themeToggle.textContent = isLight ? "🌙 Tungi" : "☀️ Tonggi";
+    });
+
+    // Модальное окно
+    const modal = document.getElementById("infoModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+
+    function openModal(title, body) {
+        modalTitle.textContent = title;
+        modalBody.textContent = body;
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal() {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("confirmModalBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    document.getElementById("mapViewBtn").addEventListener("click", () => {
+        openModal(
+            "Xaritada ko‘rish",
+            `Tanlangan yo‘nalish: ${workSelect.value} va ${schoolSelect.value} (${state.transport}). Xarita rejimida eng yaqin 6 ta mos uy belgilanadi.`
+        );
+    });
+
+    document.getElementById("postAdBtn").addEventListener("click", () => {
+        openModal(
+            "E‘lon berish",
+            "UyTop platformasida e‘lon joylashtirishda mulkdor hujjatlari tekshiriladi va dubl e‘lonlar avtomatik tozalanadi."
+        );
+    });
+
+    renderCards();
+</script>
+</body>
+</html>
