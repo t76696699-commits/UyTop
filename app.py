@@ -1,238 +1,455 @@
 import json
-import math
-from flask import Flask, render_template, request, jsonify
-from database import db
-from models import Property
+import random
+from contextlib import asynccontextmanager
+from typing import Optional
 
-app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///uytop.db'
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
+from sqlalchemy import Boolean, Column, Float, Integer, String, Text, create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-db.init_app(app)
+# ================= DATABASE (SQLite) =================
+DATABASE_URL = "sqlite:///./uytop.db"
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
 
-TASHKENT_POIS = [
-    {"name": "Prezident maktabi (Mirzo Ulug‘bek)", "type": "maktab", "lat": 41.3340, "lng": 69.3350},
-    {"name": "110-ixtisoslashtirilgan maktab (Mirobod)", "type": "maktab", "lat": 41.3015, "lng": 69.2780},
-    {"name": "5-sonli maktab (Yunusobod)", "type": "maktab", "lat": 41.3310, "lng": 69.2890},
-    {"name": "324-davlat bog‘chasi (Chilonzor)", "type": "bogcha", "lat": 41.2890, "lng": 69.2190},
-    {"name": "Wunderkind xususiy bog‘chasi", "type": "bogcha", "lat": 41.3180, "lng": 69.2540},
-    {"name": "Toshkent Tibbiyot Akademiyasi (TMA)", "type": "ish", "lat": 41.3485, "lng": 69.1760},
-    {"name": "IT Park Tashkent", "type": "ish", "lat": 41.3408, "lng": 69.3365},
-    {"name": "Amir Temur xiyoboni (Markaz)", "type": "ish", "lat": 41.3111, "lng": 69.2797},
-    {"name": "Artel / Texnopark zavodi (Yashnobod)", "type": "zavod", "lat": 41.2980, "lng": 69.3450},
-    {"name": "Toshkent Traktor Zavodi (TTZ)", "type": "zavod", "lat": 41.3520, "lng": 69.3890},
-    {"name": "Korzinka Supermarket / Chorsu bozori", "type": "dokon", "lat": 41.3260, "lng": 69.2345},
-    {"name": "Samarqand Darvoza / Tashkent City Mall", "type": "dokon", "lat": 41.3160, "lng": 69.2480},
-    {"name": "Farhod dehqon bozori (Uchtepa)", "type": "dokon", "lat": 41.2855, "lng": 69.1880}
+
+class PropertyModel(Base):
+    __tablename__ = "properties"
+
+    id = Column(Integer, primary_key=True, index=True)
+    deal = Column(String(20), default="buy")
+    title = Column(String(200), nullable=False)
+    district = Column(String(100), nullable=False)
+    address = Column(String(255), nullable=False)
+    priceUSD = Column(Integer, nullable=False)
+    area = Column(Integer, default=60)
+    floor = Column(String(20), default="1/9")
+    rooms = Column(Integer, default=2)
+    material = Column(String(50), default="Monolit")
+    renovation = Column(String(100), default="Yevroremont")
+    furniture = Column(String(100), default="Jihozlangan")
+    aiMatch = Column(Integer, default=90)
+    verified = Column(Boolean, default=True)
+    metro = Column(String(100), default="Yaqin metro bekati")
+    metroTime = Column(String(100), default="Piyoda ~7 daqiqa")
+    school = Column(String(100), default="Yaqin maktab")
+    schoolTime = Column(String(100), default="Piyoda ~5 daqiqa")
+    lat = Column(Float, default=41.305)
+    lng = Column(Float, default=69.275)
+    phone = Column(String(50), default="+998 90 123 45 67")
+    desc = Column(Text, default="")
+    photos_json = Column(Text, default="{}")
+
+
+class PropertyCreate(BaseModel):
+    deal: str = "buy"
+    title: str
+    district: str
+    address: str
+    priceUSD: int
+    rooms: int = 3
+    area: int = 85
+    floor: str = "4/9"
+    phone: str = "+998 90 123 45 67"
+    desc: str = ""
+    image: Optional[str] = None
+
+
+class ViewingRequest(BaseModel):
+    visit_date: str
+
+
+class DiscountRequest(BaseModel):
+    offer_price: int
+
+
+# ================= SEED DATA (Boshlang'ich 8 ta uy) =================
+SEED_PROPERTIES = [
+    {
+        "deal": "buy",
+        "title": "Yakkasaroyda oilaviy 3 xona",
+        "district": "Yakkasaroy",
+        "address": "Yakkasaroy, Shota Rustaveli ko'chasi",
+        "priceUSD": 112000,
+        "area": 96,
+        "floor": "3/7",
+        "rooms": 3,
+        "material": "Monolit",
+        "renovation": "Yevroremont",
+        "furniture": "Jihozlangan",
+        "aiMatch": 93,
+        "verified": True,
+        "metro": "«Oybek» metrosi",
+        "metroTime": "Piyoda ~8 daqiqa",
+        "school": "54-maktab",
+        "schoolTime": "Piyoda ~4 daqiqa",
+        "lat": 41.2858,
+        "lng": 69.2612,
+        "desc": "Keng yashash xonalari, yopiq hovli va xavfsiz avtoturargoh.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80",
+            "Oshxona": "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=80",
+            "Yotoqxona": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=80",
+            "Hammom": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=1000&q=80",
+            "Tashqi ko'rinish": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
+    {
+        "deal": "buy",
+        "title": "Yorug' 3 xonali kvartira",
+        "district": "Chilonzor",
+        "address": "Chilonzor 9-kvartal, Bunyodkor ko'chasi",
+        "priceUSD": 78000,
+        "area": 74,
+        "floor": "4/5",
+        "rooms": 3,
+        "material": "G'isht",
+        "renovation": "Zamonaviy ta'mir",
+        "furniture": "Qisman jihozlangan",
+        "aiMatch": 92,
+        "verified": True,
+        "metro": "«Chilonzor» metrosi",
+        "metroTime": "Piyoda ~6 daqiqa",
+        "school": "162-maktab",
+        "schoolTime": "Piyoda ~3 daqiqa",
+        "lat": 41.2745,
+        "lng": 69.2045,
+        "desc": "Metro va bog'ga yaqin, tinch va yashil mahallada joylashgan yorug' xonadon.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80",
+            "Oshxona": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=1000&q=80",
+            "Yotoqxona": "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1000&q=80",
+            "Hammom": "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?auto=format&fit=crop&w=1000&q=80",
+            "Tashqi ko'rinish": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
+    {
+        "deal": "buy",
+        "title": "Keng 4 xonali oilaviy uy",
+        "district": "Mirzo Ulug'bek",
+        "address": "Qorasuv-3, Mirzo Ulug'bek tumani",
+        "priceUSD": 125000,
+        "area": 115,
+        "floor": "2/9",
+        "rooms": 4,
+        "material": "Panel",
+        "renovation": "Mualliflik dizayni",
+        "furniture": "To'liq jihozlangan",
+        "aiMatch": 90,
+        "verified": True,
+        "metro": "«Buyuk Ipak Yo'li» metrosi",
+        "metroTime": "Transportda ~10 daqiqa",
+        "school": "208-maktab",
+        "schoolTime": "Piyoda ~5 daqiqa",
+        "lat": 41.3256,
+        "lng": 69.3421,
+        "desc": "Katta oilalar uchun barcha sharoitlarga ega keng va shinam xonadon.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80",
+            "Oshxona": "https://images.unsplash.com/photo-1565538810643-b5bdb714032a?auto=format&fit=crop&w=1000&q=80",
+            "Yotoqxona": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1000&q=80",
+            "Hammom": "https://images.unsplash.com/photo-1620626011761-996317b8d101?auto=format&fit=crop&w=1000&q=80",
+            "Tashqi ko'rinish": "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
+    {
+        "deal": "buy",
+        "title": "Yunusobodda zamonaviy 2 xona",
+        "district": "Yunusobod",
+        "address": "Yunusobod 4-mavze, Amir Temur shoh ko'chasi",
+        "priceUSD": 65000,
+        "area": 62,
+        "floor": "5/9",
+        "rooms": 2,
+        "material": "Monolit",
+        "renovation": "Yevroremont",
+        "furniture": "Jihozlangan",
+        "aiMatch": 89,
+        "verified": True,
+        "metro": "«Minor» metrosi",
+        "metroTime": "Piyoda ~7 daqiqa",
+        "school": "9-maktab",
+        "schoolTime": "Piyoda ~6 daqiqa",
+        "lat": 41.3385,
+        "lng": 69.2842,
+        "desc": "Shahar markaziga qulay transport aloqasiga ega yangi turar-joy majmuasi.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80",
+            "Oshxona": "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
+    {
+        "deal": "buy",
+        "title": "Mirobodda premium penthaus",
+        "district": "Mirobod",
+        "address": "Nukus ko'chasi, Mirobod tumani",
+        "priceUSD": 240000,
+        "area": 185,
+        "floor": "12/12",
+        "rooms": 4,
+        "material": "Monolit",
+        "renovation": "Hi-Tech",
+        "furniture": "To'liq jihozlangan",
+        "aiMatch": 95,
+        "verified": True,
+        "metro": "«Kosmonavtlar» metrosi",
+        "metroTime": "Piyoda ~9 daqiqa",
+        "school": "110-maktab",
+        "schoolTime": "Piyoda ~5 daqiqa",
+        "lat": 41.2932,
+        "lng": 69.2741,
+        "desc": "Shahar manzarali terassa va aqlli uy tizimiga ega hashamatli xonadon.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
+    {
+        "deal": "buy",
+        "title": "Shayxontohurda shinam 3 xona",
+        "district": "Shayxontohur",
+        "address": "Labzak ko'chasi, Shayxontohur",
+        "priceUSD": 98000,
+        "area": 84,
+        "floor": "6/9",
+        "rooms": 3,
+        "material": "G'isht",
+        "renovation": "Yevroremont",
+        "furniture": "Jihozlangan",
+        "aiMatch": 88,
+        "verified": True,
+        "metro": "«Abdulla Qodiriy» metrosi",
+        "metroTime": "Piyoda ~10 daqiqa",
+        "school": "41-maktab",
+        "schoolTime": "Piyoda ~4 daqiqa",
+        "lat": 41.3214,
+        "lng": 69.2588,
+        "desc": "Anhor bo'yi sayilgohiga yaqin, oilaviy yashash uchun ideal tanlov.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
+    {
+        "deal": "buy",
+        "title": "Chilonzorda qulay 1 xonali uy",
+        "district": "Chilonzor",
+        "address": "Chilonzor 5-kvartal",
+        "priceUSD": 48000,
+        "area": 42,
+        "floor": "2/4",
+        "rooms": 1,
+        "material": "G'isht",
+        "renovation": "Yaxshi",
+        "furniture": "Jihozlangan",
+        "aiMatch": 86,
+        "verified": True,
+        "metro": "«Novza» metrosi",
+        "metroTime": "Piyoda ~7 daqiqa",
+        "school": "103-maktab",
+        "schoolTime": "Piyoda ~3 daqiqa",
+        "lat": 41.2812,
+        "lng": 69.2189,
+        "desc": "Yosh oilalar yoki investitsiya uchun tayyor ijara daromadli xonadon.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
+    {
+        "deal": "buy",
+        "title": "Tashkent City yaqinida 3 xona",
+        "district": "Shayxontohur",
+        "address": "Furqat ko'chasi, 12",
+        "priceUSD": 168000,
+        "area": 110,
+        "floor": "8/16",
+        "rooms": 3,
+        "material": "Monolit",
+        "renovation": "Mualliflik dizayni",
+        "furniture": "To'liq jihozlangan",
+        "aiMatch": 94,
+        "verified": True,
+        "metro": "«Xalqlar Do'stligi» metrosi",
+        "metroTime": "Piyoda ~5 daqiqa",
+        "school": "113-maktab",
+        "schoolTime": "Piyoda ~6 daqiqa",
+        "lat": 41.3125,
+        "lng": 69.2435,
+        "desc": "Qo'riqlanadigan hudud, yerosti avtoturargohi va zamonaviy infratuzilma.",
+        "photos": {
+            "Mehmonxona": "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80",
+        },
+    },
 ]
 
-def haversine_km(lat1, lon1, lat2, lon2):
-    R = 6371.0
-    dlat = math.radians(lat2 - lat1)
-    dlon = math.radians(lon2 - lon1)
-    a = math.sin(dlat / 2)**2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2)**2
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-    return round(R * c * 1.25, 2)
 
-def get_nearby_distances(lat, lng):
-    categories = {"maktab": None, "bogcha": None, "zavod": None, "dokon": None, "ish": None}
-    for poi in TASHKENT_POIS:
-        dist = haversine_km(lat, lng, poi["lat"], poi["lng"])
-        cat = poi["type"]
-        if categories[cat] is None or dist < categories[cat]["km"]:
-            categories[cat] = {"name": poi["name"], "km": dist}
-    return categories
-
-def serialize_property(prop, target_lat=None, target_lng=None):
-    nearby = get_nearby_distances(prop.lat, prop.lng)
-    custom_km = haversine_km(prop.lat, prop.lng, target_lat, target_lng) if (target_lat and target_lng) else None
-
+def serialize_property(p: PropertyModel) -> dict:
     return {
-        "id": prop.id,
-        "title": prop.title,
-        "deal_type": prop.deal_type,
-        "property_type": prop.property_type,
-        "build_status": prop.build_status,
-        "district": prop.district,
-        "address": prop.address,
-        "lat": prop.lat,
-        "lng": prop.lng,
-        "price": prop.price,
-        "price_per_sqm": round(prop.price / prop.area, 1),
-        "rooms": prop.rooms,
-        "area": prop.area,
-        "floor": prop.floor,
-        "total_floors": prop.total_floors,
-        "condition": prop.condition,
-        "installment_info": prop.installment_info,
-        "main_image": prop.main_image,
-        "exterior_image": prop.exterior_image,
-        "floorplan_image": prop.floorplan_image,
-        "room_images": json.loads(prop.room_images),
-        "included_items": json.loads(prop.included_items),
-        "room_dimensions": json.loads(prop.room_dimensions),
-        "owner_verified": prop.owner_verified,
-        "owner_name": prop.owner_name,
-        "owner_phone": prop.owner_phone,
-        "description": prop.description,
-        "nearby": nearby,
-        "custom_km": custom_km
+        "id": p.id,
+        "deal": p.deal,
+        "title": p.title,
+        "district": p.district,
+        "address": p.address,
+        "priceUSD": p.priceUSD,
+        "area": p.area,
+        "floor": p.floor,
+        "rooms": p.rooms,
+        "material": p.material,
+        "renovation": p.renovation,
+        "furniture": p.furniture,
+        "aiMatch": p.aiMatch,
+        "verified": p.verified,
+        "metro": p.metro,
+        "metroTime": p.metroTime,
+        "school": p.school,
+        "schoolTime": p.schoolTime,
+        "lat": p.lat,
+        "lng": p.lng,
+        "phone": p.phone,
+        "desc": p.desc,
+        "photos": json.loads(p.photos_json or "{}"),
     }
 
-@app.route('/')
-def index():
-    return render_template('Index.html')
 
-@app.route('/api/pois', methods=['GET'])
-def get_pois():
-    return jsonify(TASHKENT_POIS)
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        if db.query(PropertyModel).count() == 0:
+            for item in SEED_PROPERTIES:
+                data = item.copy()
+                photos = data.pop("photos", {})
+                db.add(PropertyModel(**data, photos_json=json.dumps(photos, ensure_ascii=False)))
+            db.commit()
+    finally:
+        db.close()
+    yield
 
-@app.route('/api/properties', methods=['GET'])
-def get_properties():
-    deal_type = request.args.get('deal_type')
-    district = request.args.get('district')
-    build_status = request.args.get('build_status')
-    rooms = request.args.get('rooms')
-    target_lat = request.args.get('target_lat', type=float)
-    target_lng = request.args.get('target_lng', type=float)
 
-    query = Property.query
-    if deal_type and deal_type != 'all':
-        query = query.filter_by(deal_type=deal_type)
-    if district and district != 'all':
-        query = query.filter_by(district=district)
-    if build_status and build_status != 'all':
-        query = query.filter_by(build_status=build_status)
-    if rooms and rooms != 'all':
-        query = query.filter_by(rooms=int(rooms))
+app = FastAPI(title="UyTop API", version="1.0.0", lifespan=lifespan)
 
-    props = query.order_by(Property.id.desc()).all()
-    return jsonify([serialize_property(p, target_lat, target_lng) for p in props])
+# Static & Templates
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
 
-@app.route('/api/properties', methods=['POST'])
-def create_property():
-    data = request.json
-    new_prop = Property(
-        title=data['title'],
-        deal_type=data['deal_type'],
-        property_type=data.get('property_type', 'kvartira'),
-        build_status=data.get('build_status', 'tayyor'),
-        district=data['district'],
-        address=data['address'],
-        lat=float(data['lat']),
-        lng=float(data['lng']),
-        price=int(data['price']),
-        rooms=int(data['rooms']),
-        area=float(data['area']),
-        floor=int(data.get('floor', 1)),
-        total_floors=int(data.get('total_floors', 9)),
-        condition=data.get('condition', 'Yaxshi'),
-        installment_info=data.get('installment_info', 'Naqd yoki kelishilgan holda'),
-        main_image=data.get('main_image') or "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
-        exterior_image=data.get('exterior_image') or "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80",
-        floorplan_image="",
-        room_images=json.dumps(data.get('room_images', [])),
-        included_items=json.dumps(data.get('included_items', ["Asosiy jihozlar"])),
-        room_dimensions=json.dumps(data.get('room_dimensions', [{"room": "Umumiy maydon", "size": f"{data['area']} m²"}])),
-        owner_verified=True,
-        owner_name=data.get('owner_name', 'Uy egasi'),
-        owner_phone=data.get('owner_phone', '+998 90 000 00 00'),
-        description=data.get('description', '')
-    )
-    db.session.add(new_prop)
-    db.session.commit()
-    return jsonify({"status": "ok", "id": new_prop.id})
 
-@app.route('/api/discount-request', methods=['POST'])
-def discount_request():
-    data = request.json
-    prop = Property.query.get(data.get('property_id'))
-    if not prop:
-        return jsonify({"error": "Uy topilmadi"}), 404
-    offer_price = data.get('offer_price')
-    buyer_phone = data.get('buyer_phone')
-    return jsonify({
-        "status": "ok",
-        "message": f"Sizning ${offer_price} taklifingiz uy egasi ({prop.owner_name} — {prop.owner_phone}) ga yuborildi! Tez orada {buyer_phone} raqamingizga bog‘lanishadi."
-    })
+# ================= FRONTEND ROUTE (YANGI FASTAPI/STARLETTE SINTAKSISI) =================
+@app.get("/", response_class=HTMLResponse)
+async def home(request: Request):
+    return templates.TemplateResponse(request=request, name="Index.html")
 
-@app.route('/api/ai-compare', methods=['POST'])
-def ai_compare():
-    data = request.json
-    ids = data.get('ids', [])
-    target_lat = data.get('target_lat')
-    target_lng = data.get('target_lng')
 
-    if len(ids) < 2:
-        return jsonify({"error": "Taqqoslash uchun kamida 2 ta uy tanlang"}), 400
+# ================= API ROUTES =================
+@app.get("/api/properties")
+async def get_properties(
+        q: Optional[str] = Query(None),
+        district: Optional[str] = Query(None),
+        rooms: Optional[str] = Query(None),
+        verified: bool = Query(False),
+        min_price: Optional[int] = Query(None),
+        max_price: Optional[int] = Query(None),
+        sort: Optional[str] = Query("default"),
+):
+    db = SessionLocal()
+    try:
+        query = db.query(PropertyModel)
 
-    p1 = Property.query.get(ids[0])
-    p2 = Property.query.get(ids[1])
-    if not p1 or not p2:
-        return jsonify({"error": "Uylar topilmadi"}), 404
+        if verified:
+            query = query.filter(PropertyModel.verified.is_(True))
+        if district and district != "all":
+            query = query.filter(PropertyModel.district == district)
+        if rooms and rooms != "all":
+            if rooms == "4+":
+                query = query.filter(PropertyModel.rooms >= 4)
+            elif rooms.isdigit():
+                query = query.filter(PropertyModel.rooms == int(rooms))
+        if min_price is not None:
+            query = query.filter(PropertyModel.priceUSD >= min_price)
+        if max_price is not None:
+            query = query.filter(PropertyModel.priceUSD <= max_price)
 
-    s1 = serialize_property(p1, target_lat, target_lng)
-    s2 = serialize_property(p2, target_lat, target_lng)
+        items = query.all()
 
-    def calculate_ai_score(item, other):
-        score = 50
-        reasons = []
-        if item['price_per_sqm'] < other['price_per_sqm']:
-            score += 16
-            reasons.append(f"1 m² narxi arzonroq (${item['price_per_sqm']}/m²)")
+        if q:
+            q_lower = q.lower()
+            items = [
+                p for p in items
+                if q_lower in p.title.lower()
+                   or q_lower in p.address.lower()
+                   or q_lower in p.district.lower()
+            ]
+
+        if sort == "cheap":
+            items.sort(key=lambda x: x.priceUSD)
+        elif sort == "expensive":
+            items.sort(key=lambda x: x.priceUSD, reverse=True)
         else:
-            score += 6
+            items.sort(key=lambda x: x.id, reverse=False)
 
-        maktab_km = item['nearby']['maktab']['km']
-        if maktab_km <= 1.5:
-            score += 14
-            reasons.append(f"Maktab juda yaqin ({maktab_km} km)")
-        elif maktab_km <= 3.5:
-            score += 8
-        else:
-            score += 3
+        return [serialize_property(p) for p in items]
+    finally:
+        db.close()
 
-        if item['build_status'] == 'tayyor':
-            score += 10
-            reasons.append("Ko‘chib kirishga 100% tayyor")
-        elif item['build_status'] == 'ipoteka':
-            score += 8
-            reasons.append("Ipoteka / kredit imkoniyati bor")
-        else:
-            score += 4
-            reasons.append("Qurilayotgan loyiha (sarmoya uchun qulay)")
 
-        if len(item['included_items']) >= 4:
-            score += 8
-            reasons.append(f"{len(item['included_items'])} ta buyum qoldiriladi")
+@app.post("/api/properties")
+async def create_property(payload: PropertyCreate):
+    db = SessionLocal()
+    try:
+        img_url = payload.image or "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=80"
+        new_prop = PropertyModel(
+            deal=payload.deal,
+            title=payload.title or "Yangi shinam xonadon",
+            district=payload.district,
+            address=payload.address or f"{payload.district} tumani",
+            priceUSD=payload.priceUSD,
+            rooms=payload.rooms,
+            area=payload.area,
+            floor=payload.floor,
+            phone=payload.phone,
+            desc=payload.desc or "Mulkdordan yangi joylashtirilgan e’lon.",
+            aiMatch=random.randint(87, 96),
+            verified=True,
+            lat=41.30 + (random.random() - 0.5) * 0.04,
+            lng=69.27 + (random.random() - 0.5) * 0.04,
+            photos_json=json.dumps({"Asosiy ko'rinish": img_url}, ensure_ascii=False),
+        )
+        db.add(new_prop)
+        db.commit()
+        db.refresh(new_prop)
+        return serialize_property(new_prop)
+    finally:
+        db.close()
 
-        if 1 < item['floor'] < item['total_floors']:
-            score += 5
-            reasons.append(f"Qulay o‘rta qavat ({item['floor']}/{item['total_floors']})")
 
-        if item['custom_km'] is not None and item['custom_km'] <= 3.0:
-            score += 10
-            reasons.append(f"Belgilangan manzilga yaqin ({item['custom_km']} km)")
+@app.post("/api/properties/{prop_id}/viewing")
+async def schedule_viewing(prop_id: int, req: ViewingRequest):
+    db = SessionLocal()
+    try:
+        prop = db.query(PropertyModel).filter(PropertyModel.id == prop_id).first()
+        if not prop:
+            raise HTTPException(status_code=404, detail="E'lon topilmadi")
+        return {"status": "ok", "message": f"{req.visit_date} ga ko‘rishga yozilish so‘rovi yuborildi!"}
+    finally:
+        db.close()
 
-        return max(12, min(98, score)), reasons
 
-    score1, reasons1 = calculate_ai_score(s1, s2)
-    score2, reasons2 = calculate_ai_score(s2, s1)
+@app.post("/api/properties/{prop_id}/discount")
+async def request_discount(prop_id: int, req: DiscountRequest):
+    db = SessionLocal()
+    try:
+        prop = db.query(PropertyModel).filter(PropertyModel.id == prop_id).first()
+        if not prop:
+            raise HTTPException(status_code=404, detail="E'lon topilmadi")
+        return {"status": "ok", "message": f"${req.offer_price} lik chegirma taklifingiz mulkdorga yuborildi!"}
+    finally:
+        db.close()
 
-    if score1 > score2:
-        verdict = f"AI Xulosasi: «{s1['title']}» ({score1}/100 ball) umumiy qulaylik va narx-sifat bo‘yicha ustunroq."
-    elif score2 > score1:
-        verdict = f"AI Xulosasi: «{s2['title']}» ({score2}/100 ball) umumiy qulaylik va narx-sifat bo‘yicha ustunroq."
-    else:
-        verdict = f"AI Xulosasi: Ikkala uy ham teng imkoniyatga ega ({score1}/100 ball)."
 
-    return jsonify({
-        "house1": {"data": s1, "score": score1, "reasons": reasons1},
-        "house2": {"data": s2, "score": score2, "reasons": reasons2},
-        "verdict": verdict
-    })
+if __name__ == "__main__":
+    import uvicorn
 
-if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
-    app.run(debug=True, port=5000)
+    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)
