@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <title>UyTop — O‘zbekiston bo‘ylab uy sotuv va ijara</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="icon" type="image/png" href="/static/images/logo.jpeg?v=3"/>
+    <style>
+        :root {
+            --g: rgba(255, 255, 255, .075);
+            --gb: rgba(255, 255, 255, .16);
+            --tx: #f1f5f9;
+            --mut: #9fb0c6;
+            --ac: #67e8f9;
+            --st: 150px
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0
+        }
+
+        html {
+            scroll-snap-type: y mandatory;
+            overscroll-behavior-y: none
+        }
+
+        body {
+            background: #050810;
+            color: var(--tx);
+            font: 15px/1.5 Inter, system-ui, sans-serif;
+            overflow-x: hidden
+        }
+
+        h1, h2, h3, .logo, .price {
+            font-family: 'Plus Jakarta Sans', Inter, sans-serif
+        }
+
+        button, input, select {
+            font: inherit;
+            color: inherit;
+            border: 0;
+            background: none;
+            outline: 0
+        }
+
+        button {
+            cursor: pointer
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--ac);
+            outline-offset: 2px
+        }
+
+        .orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden
+        }
+
+        .orbs i {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: .55;
+            animation: dr 26s ease-in-out infinite alternate
+        }
+
+        .o1 {
+            width: 46vw;
+            height: 46vw;
+            background: #0ea5e9;
+            top: -12%;
+            left: -10%
+        }
+
+        .o2 {
+            width: 40vw;
+            height: 40vw;
+            background: #8b5cf6;
+            top: 30%;
+            right: -12%;
+            animation-delay: -9s
+        }
+
+        .o3 {
+            width: 36vw;
+            height: 36vw;
+            background: #22d3ee;
+            bottom: -14%;
+            left: 25%;
+            animation-delay: -17s;
+            opacity: .35
+        }
+
+        @keyframes dr {
+            to {
+                transform: translate(8vw, 6vh) scale(1.15)
+            }
+        }
+
+        .glass {
+            background: var(--g);
+            border: 1px solid var(--gb);
+            -webkit-backdrop-filter: blur(28px) saturate(1.5);
+            backdrop-filter: blur(28px) saturate(1.5);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25), 0 20px 50px rgba(0, 0, 0, .45);
+            transition: border-color .3s, box-shadow .3s, background .3s
+        }
+
+        .glass:hover {
+            border-color: rgba(255, 255, 255, .3);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, .35), 0 20px 50px rgba(0, 0, 0, .45), 0 0 34px rgba(103, 232, 249, .13)
+        }
+
+        .pill {
+            border-radius: 999px
+        }
+
+        header {
+            position: fixed;
+            top: 12px;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            display: flex;
+            justify-content: center;
+            padding: 0 12px;
+            pointer-events: none
+        }
+
+        .nav {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 1320px;
+            padding: 8px 10px 8px 16px;
+            transition: max-width .45s, padding .45s, background .3s
+        }
+
+        header.sc .nav {
+            max-width: 880px;
+            padding: 5px 8px 5px 14px;
+            background: rgba(255, 255, 255, .11);
+            -webkit-backdrop-filter: blur(40px) saturate(1.7);
+            backdrop-filter: blur(40px) saturate(1.7)
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 20px;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -.02em
+        }
+
+        .lg {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, #a5f3fc, #0ea5e9);
+            box-shadow: inset 0 1px 1px #fff8
+        }
+
+        .search {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 16px;
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid rgba(255, 255, 255, .12)
+        }
+
+        .search::placeholder {
+            color: var(--mut)
+        }
+
+        .btn {
+            padding: 9px 15px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .14);
+            white-space: nowrap;
+            font-weight: 500;
+            transition: .25s
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, .17)
+        }
+
+        .cta {
+            background: linear-gradient(135deg, #a5f3fc, #22d3ee);
+            color: #04222b;
+            font-weight: 600;
+            border-color: #fff6
+        }
+
+        .cta:hover {
+            background: linear-gradient(135deg, #d6fbff, #67e8f9)
+        }
+
+        .seg {
+            display: flex;
+            padding: 3px;
+            background: rgba(255, 255, 255, .07);
+            border: 1px solid rgba(255, 255, 255, .12)
+        }
+
+        .seg button {
+            padding: 6px 13px;
+            border-radius: 999px;
+            color: var(--mut);
+            font-weight: 500;
+            white-space: nowrap
+        }
+
+        .seg button.on, .chip.on {
+            background: rgba(255, 255, 255, .2);
+            color: #fff;
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, .4)
+        }
+
+        .badge {
+            background: var(--ac);
+            color: #04222b;
+            border-radius: 99px;
+            padding: 0 6px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 4px
+        }
+
+        .wrap {
+            position: relative;
+            z-index: 2
+        }
+
+        .hero {
+            position: relative;
+            height: 100vh;
+            height: 100dvh;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            display: flex;
+            align-items: center;
+            overflow: hidden
+        }
+
+        #hbg {
+            position: absolute;
+            inset: -5%;
+            background: linear-gradient(180deg, rgba(5, 8, 16, .35), #050810 96%), url(https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1800&q=70) center/cover
+        }
+
+        #hi {
+            position: relative;
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 90px 24px 0;
+            display: grid;
+            grid-template-columns:1.5fr 1fr;
+            gap: 32px;
+            align-items: end;
+            will-change: transform, opacity
+        }
+
+        h1 {
+            font-size: clamp(38px, 6.4vw, 84px);
+            line-height: 1;
+            letter-spacing: -.035em;
+            font-weight: 800;
+            background: linear-gradient(180deg, #fff 30%, #a5f3fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .sub {
+            margin-top: 18px;
+            max-width: 46ch;
+            color: #cbd5e1;
+            font-size: 17px
+        }
+
+        .stats {
+            padding: 22px;
+            border-radius: 32px;
+            display: grid;
+            gap: 14px
+        }
+
+        .stats b {
+            font: 800 34px 'Plus Jakarta Sans';
+            letter-spacing: -.02em;
+            color: #fff;
+            display: block
+        }
+
+        .stats span {
+            color: var(--mut);
+            font-size: 13px
+        }
+
+        .row {
+            display: flex;
+            gap: 22px;
+            align-items: flex-end;
+            justify-content: space-between
+        }
+
+        main {
+            position: relative;
+            z-index: 5;
+            margin-top: 0;
+            scroll-snap-align: start;
+            border-radius: 36px 36px 0 0;
+            padding: 96px 20px 150px;
+            min-height: 100vh;
+            border-top: 1px solid rgba(255, 255, 255, .16);
+            box-shadow: 0 -30px 80px rgba(0, 0, 0, .65);
+            background: radial-gradient(60% 30% at 15% 4%, rgba(34, 211, 238, .16), transparent), radial-gradient(50% 30% at 92% 22%, rgba(139, 92, 246, .16), transparent), radial-gradient(50% 30% at 30% 70%, rgba(14, 165, 233, .12), transparent), #060912
+        }
+
+        .in-w {
+            max-width: 1320px;
+            margin: 0 auto
+        }
+
+        .bar {
+            position: sticky;
+            top: 78px;
+            z-index: 20;
+            border-radius: 30px;
+            padding: 10px 12px;
+            display: grid;
+            gap: 8px;
+            margin-bottom: 22px
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            align-items: center
+        }
+
+        .chips::-webkit-scrollbar {
+            display: none
+        }
+
+        .chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            color: var(--mut);
+            white-space: nowrap;
+            font-weight: 500;
+            border: 1px solid transparent;
+            transition: .2s
+        }
+
+        .chip:hover {
+            background: rgba(255, 255, 255, .1);
+            color: #fff
+        }
+
+        .chip.on {
+            border-color: rgba(255, 255, 255, .25)
+        }
+
+        .sel {
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .14)
+        }
+
+        .sel option {
+            background: #0f172a
+        }
+
+        .cnt {
+            margin-left: auto;
+            color: var(--mut);
+            white-space: nowrap;
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .cnt button {
+            color: var(--ac);
+            font-weight: 600
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:repeat(auto-fill, minmax(290px, 1fr));
+            gap: 20px
+        }
+
+        .v-split {
+            display: grid;
+            grid-template-columns:1.25fr 1fr;
+            gap: 20px;
+            align-items: start
+        }
+
+        .v-split .grid {
+            grid-template-columns:repeat(2, 1fr)
+        }
+
+        .v-map .grid, .v-list .mapw {
+            display: none
+        }
+
+        .mapw {
+            position: relative;
+            border-radius: 32px;
+            overflow: hidden;
+            background: rgba(8, 14, 28, .7)
+        }
+
+        .v-split .mapw {
+            position: sticky;
+            top: var(--st);
+            height: calc(100vh - var(--st) - 20px);
+            min-height: 380px
+        }
+
+        .v-map .mapw {
+            height: 72vh;
+            min-height: 420px
+        }
+
+        .mapw svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%
+        }
+
+        .mapw polygon {
+            fill: rgba(103, 232, 249, .07);
+            stroke: rgba(165, 243, 252, .5);
+            stroke-width: .25;
+            vector-effect: non-scaling-stroke
+        }
+
+        .lb {
+            position: absolute;
+            transform: translate(-50%, 8px);
+            font-size: 10px;
+            color: #64748b;
+            pointer-events: none;
+            white-space: nowrap
+        }
+
+        .mk {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            padding: 2px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, .14);
+            border: 1px solid rgba(255, 255, 255, .3);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            transition: .2s;
+            color: #fff
+        }
+
+        .mk:hover {
+            z-index: 9;
+            transform: translate(-50%, -50%) scale(1.25);
+            background: var(--ac);
+            color: #04222b
+        }
+
+        .card {
+            border-radius: 28px;
+            overflow: hidden;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .5s, transform .5s cubic-bezier(.2, .7, .2, 1), border-color .3s, box-shadow .3s;
+            -webkit-backdrop-filter: blur(14px) saturate(1.3);
+            backdrop-filter: blur(14px) saturate(1.3)
+        }
+
+        .card.in {
+            opacity: 1;
+            transform: none
+        }
+
+        .ph {
+            position: relative;
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, #1e3a5f, #312e81);
+            overflow: hidden
+        }
+
+        .ph img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .6s
+        }
+
+        .card:hover .ph img {
+            transform: scale(1.06)
+        }
+
+        .tag {
+            position: absolute;
+            padding: 4px 11px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(10, 16, 30, .5);
+            border: 1px solid rgba(255, 255, 255, .22);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px)
+        }
+
+        .t1 {
+            top: 12px;
+            left: 12px
+        }
+
+        .t2 {
+            bottom: 12px;
+            left: 12px;
+            color: var(--ac)
+        }
+
+        .t3 {
+            bottom: 12px;
+            right: 12px
+        }
+
+        .acts {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 6px
+        }
+
+        .ic {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: rgba(10, 16, 30, .5);
+            border: 1px solid rgba(255, 255, 255, .25);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            font-size: 16px;
+            transition: .2s
+        }
+
+        .ic:hover {
+            background: rgba(255, 255, 255, .25)
+        }
+
+        .ic.on {
+            color: #fb7185;
+            background: #fff3
+        }
+
+        .ic.cm.on {
+            color: var(--ac)
+        }
+
+        .cb {
+            padding: 16px 18px 18px;
+            display: grid;
+            gap: 6px
+        }
+
+        .price {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            background: linear-gradient(90deg, #fff, #a5f3fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .price small {
+            font-size: 13px;
+            font-weight: 500;
+            -webkit-text-fill-color: var(--mut)
+        }
+
+        .ti {
+            font-weight: 600;
+            line-height: 1.3
+        }
+
+        .ad, .sp {
+            color: var(--mut);
+            font-size: 13px
+        }
+
+        .sp {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .cr {
+            font-size: 12.5px;
+            color: #a5f3fc;
+            background: rgba(34, 211, 238, .1);
+            border-radius: 12px;
+            padding: 5px 10px
+        }
+
+        .more {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 28px
+        }
+
+        .empty {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--mut);
+            grid-column: 1/-1
+        }
+
+        .dock {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translate(-50%, 140%);
+            z-index: 40;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 8px 8px 8px 16px;
+            transition: transform .5s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .dock.on {
+            transform: translate(-50%, 0)
+        }
+
+        .dock img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #fff5
+        }
+
+        .fab {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 39;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            font-size: 24px;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .4), rgba(103, 232, 249, .22))
+        }
+
+        .ov {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(2, 4, 10, .62);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px
+        }
+
+        .ov.on {
+            display: flex;
+            animation: fi .25s
+        }
+
+        @keyframes fi {
+            from {
+                opacity: 0
+            }
+        }
+
+        .box {
+            position: relative;
+            width: 100%;
+            max-width: 920px;
+            max-height: 90vh;
+            overflow: auto;
+            border-radius: 32px;
+            padding: 22px;
+            background: rgba(14, 22, 40, .72)
+        }
+
+        .x {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 3;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .14)
+        }
+
+        .gal img {
+            width: 100%;
+            aspect-ratio: 16/8;
+            object-fit: cover;
+            border-radius: 22px;
+            background: #1e3a5f
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            margin: 12px 0
+        }
+
+        .kv {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin: 14px 0
+        }
+
+        .kv div {
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .07);
+            font-size: 13px;
+            color: var(--mut)
+        }
+
+        .kv b {
+            display: block;
+            color: #fff;
+            font-size: 15px
+        }
+
+        .trust {
+            padding: 14px 18px;
+            border-radius: 20px;
+            background: rgba(34, 211, 238, .1);
+            border: 1px solid rgba(103, 232, 249, .35);
+            margin: 12px 0
+        }
+
+        .fr {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        .fr input {
+            padding: 9px 14px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .18)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px
+        }
+
+        td, th {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+            text-align: left;
+            font-size: 14px
+        }
+
+        th {
+            font-weight: 600;
+            color: var(--mut)
+        }
+
+        td.bs {
+            color: var(--ac);
+            font-weight: 700
+        }
+
+        .msg {
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .08);
+            margin: 8px 0;
+            max-width: 90%
+        }
+
+        .msg.u {
+            margin-left: auto;
+            background: rgba(34, 211, 238, .2)
+        }
+
+        .mini {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 8px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .07);
+            margin: 6px 0;
+            cursor: pointer
+        }
+
+        .mini img {
+            width: 70px;
+            height: 54px;
+            border-radius: 12px;
+            object-fit: cover
+        }
+
+        #chat {
+            max-height: 44vh;
+            overflow: auto;
+            margin: 12px 0
+        }
+
+        .f2 {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 10px;
+            margin-top: 12px
+        }
+
+        .f2 input, .f2 select {
+            padding: 10px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .08);
+            border: 1px solid rgba(255, 255, 255, .16)
+        }
+
+        .f2 option {
+            background: #0f172a
+        }
+
+        #toast {
+            position: fixed;
+            top: 84px;
+            left: 50%;
+            transform: translate(-50%, -30px);
+            opacity: 0;
+            z-index: 200;
+            padding: 10px 20px;
+            transition: .4s;
+            pointer-events: none
+        }
+
+        #toast.on {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        @media (max-width: 900px) {
+            #hi {
+                grid-template-columns:1fr
+            }
+
+            .v-split {
+                grid-template-columns:1fr
+            }
+
+            .v-split .mapw {
+                position: relative;
+                top: 0;
+                height: 60vh
+            }
+
+            .hm {
+                display: none
+            }
+
+            .nav {
+                gap: 6px
+            }
+
+            .bar {
+                top: 70px
+            }
+
+            .v-split .grid {
+                grid-template-columns:1fr 1fr
+            }
+        }
+
+        @media (max-width: 560px) {
+            .v-split .grid {
+                grid-template-columns:1fr
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-snap-type: none
+            }
+
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+
+            .card {
+                opacity: 1;
+                transform: none
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="orbs"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+<header id="hd">
+    <div class="nav glass pill">
+        <a class="logo" href="/">
+            <img style="width: 36px; height: 36px; object-fit: cover; border-radius: 10px; padding: 0;"
+                 src="/static/images/logo.jpeg?v=3" alt="UyTop" class="lg"
+                 style="object-fit: cover; border-radius: 10px; padding: 0;">
+            UyTop
+        </a>
+        <input id="q" class="search pill" placeholder="Viloyat, tuman yoki kalit so‘z...">
+        <button class="btn pill hm" data-a="ai">✨ AI Yordamchi</button>
+        <div class="seg pill hm" id="cur">
+            <button class="on" data-c="usd">USD</button>
+            <button data-c="uzs">So‘m</button>
+        </div>
+        <button class="btn pill" data-a="favs">♥<span class="badge" id="favN">0</span></button>
+        <button class="btn cta pill" data-a="post">+ E'lon joylash</button>
+    </div>
+</header>
+
+<div class="wrap">
+    <section class="hero">
+        <div id="hbg"></div>
+        <div id="hi">
+            <div><h1>O‘zbekiston bo‘ylab orzuingizdagi uyni toping</h1>
+                <p class="sub">Toshkentdan Nukusgacha: eng arzon va eng qimmat xonadonlar, kreditga yoki to‘liq to‘lov
+                    bilan.</p></div>
+            <div class="stats glass">
+                <div class="row">
+                    <div><b id="st1">0</b><span>faol e’lon</span></div>
+                    <div><b id="st2">0/3</b><span>taqqoslash</span></div>
+                </div>
+                <button class="btn cta pill" data-a="ai">✨ AI Yordamchi</button>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <div class="in-w">
+            <div class="bar glass" id="bar">
+                <div class="chips">
+                    <div class="seg pill" id="sort">
+                        <button data-s="asc">Eng arzon</button>
+                        <button data-s="desc">Eng qimmat</button>
+                    </div>
+                    <div class="seg pill" id="vw">
+                        <button class="on" data-v="list">Ro‘yxat</button>
+                        <button data-v="map">Xarita</button>
+                        <button data-v="split">Ikkalasi</button>
+                    </div>
+                    <div class="cnt"><span id="cn"></span></div>
+                </div>
+            </div>
+            <div id="content" class="v-list">
+                <div id="grid" class="grid"></div>
+                <aside id="mapw" class="mapw glass"></aside>
+            </div>
+            <button class="btn pill more" id="more" data-a="more" hidden>Yana ko‘rsatish</button>
+        </div>
+    </main>
+</div>
+
+<div class="dock glass pill" id="dock"><span id="dth" style="display:flex;gap:-6px"></span><b id="dn">0/3</b>
+    <button class="btn pill" data-a="clr">Tozalash</button>
+    <button class="btn cta pill" data-a="cmpgo">Taqqoslash</button>
+</div>
+<button class="fab glass" data-a="ai" aria-label="AI Yordamchi">✨</button>
+<div class="ov" id="ov">
+    <div class="box glass" id="bx"></div>
+</div>
+<div id="toast" class="glass pill"></div>
+
+<script>
+    const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+    const norm = s => s.toLowerCase().replace(/[‘’'`ʻ]/g, '');
+    const RATE = 12850, R = [
+        ["Toshkent shahri", 41.31, 69.28, 1, ["Yunusobod", "Chilonzor", "Mirobod", "Yakkasaroy", "Shayxontohur", "Mirzo Ulug‘bek"]],
+        ["Toshkent viloyati", 41.04, 69.36, .55, ["Nurafshon", "Chirchiq", "Zangiota"]],
+        ["Samarqand", 39.65, 66.96, .6, ["Registon", "Siyob", "Dahbed"]],
+        ["Buxoro", 39.77, 64.42, .5, ["Markaz", "Kogon", "Shofirkon"]],
+        ["Farg‘ona", 40.38, 71.78, .45, ["Markaz", "Marg‘ilon", "Qo‘qon"]],
+        ["Andijon", 40.78, 72.34, .5, ["Markaz", "Asaka", "Xonobod"]],
+        ["Namangan", 41.0, 71.67, .45, ["Markaz", "Chortoq", "Chust"]],
+        ["Qashqadaryo", 38.86, 65.79, .38, ["Qarshi", "Shahrisabz", "Kitob"]],
+        ["Surxondaryo", 37.22, 67.28, .3, ["Termiz", "Denov", "Sho‘rchi"]],
+        ["Xorazm", 41.55, 60.63, .38, ["Urganch", "Xiva", "Xonqa"]],
+        ["Navoiy", 40.1, 65.37, .42, ["Navoiy shahri", "Zarafshon", "Karmana"]],
+        ["Jizzax", 40.12, 67.84, .35, ["Markaz", "Zomin", "Forish"]],
+        ["Sirdaryo", 40.49, 68.78, .33, ["Guliston", "Yangiyer", "Sirdaryo"]],
+        ["Qoraqalpog‘iston", 42.46, 59.61, .3, ["Nukus", "Qo‘ng‘irot", "Xo‘jayli"]]];
+    const OUT = [[56, 41.2], [56, 44.6], [58.4, 45.5], [60.8, 44.2], [62.3, 43.6], [65.8, 42.8], [67, 41.9], [69.5, 41.4], [71.2, 42.2], [72.2, 41.0], [73.1, 40.8], [71.5, 40.2], [70.6, 40.1], [69, 39.6], [67.8, 38.4], [67.8, 37.3], [66.5, 37.4], [65.6, 37.7], [65, 38.6], [64, 39.2], [62.5, 39.9], [61, 41], [60, 41.4]];
+    const mx = lo => (lo - 55.5) / 18 * 100, my = la => (46 - la) / 9 * 50;
+
+    function rng(a) {
+        return () => {
+            a |= 0;
+            a = a + 0x6D2B79F5 | 0;
+            let t = Math.imul(a ^ a >>> 15, 1 | a);
+            t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+            return ((t ^ t >>> 14) >>> 0) / 4294967296
+        }
+    }
+
+    const rnd = rng(2026), pick = a => a[Math.floor(rnd() * a.length)];
+    const P = [];
+    for (let i = 1; i <= 320; i++) {
+        const ri = rnd() < .22 ? 0 : 1 + Math.floor(rnd() * (R.length - 1)), [reg, la, ln, m, ds] = R[ri];
+        const rent = rnd() < .12, x = rnd(),
+            st = rent ? 'tayyor' : (x < .45 ? 'tayyor' : x < .75 ? 'ipoteka' : 'qurilmoqda');
+        const cond = st === 'qurilmoqda' ? 'pustoy' : (rnd() < (rent ? .85 : .55) ? 'jihozli' : 'pustoy');
+        const rooms = 1 + Math.floor(rnd() * 4), area = Math.round(rooms * (24 + rnd() * 11)), lux = rnd() < .15;
+        let price;
+        if (rent) price = Math.max(60, Math.round(rooms * 250 * m * (.7 + rnd() * .6) * (lux ? 1.5 : 1) / 10) * 10);
+        else {
+            let pm = 1300 * m * (.7 + rnd() * .6) * (lux ? 1.7 : 1);
+            if (st === 'qurilmoqda') pm *= .65;
+            if (cond === 'pustoy') pm *= .9;
+            price = Math.max(6500, Math.round(area * pm / 500) * 500)
+        }
+        const fl = 1 + Math.floor(rnd() * 9);
+        P.push({
+            id: i,
+            reg,
+            ri,
+            dist: pick(ds),
+            deal: rent ? 'rent' : 'sale',
+            st,
+            cond,
+            rooms,
+            area,
+            fl,
+            tf: Math.max(fl, 5) + Math.floor(rnd() * 6),
+            price,
+            lat: la + (rnd() - .5) * .08,
+            lng: ln + (rnd() - .5) * .08,
+            ai: 72 + Math.floor(rnd() * 27),
+            mat: pick(['G‘isht', 'Panel', 'Monolit']),
+            ph: '+998 9' + Math.floor(rnd() * 10) + ' ' + (100 + Math.floor(rnd() * 900)) + ' ' + (10 + Math.floor(rnd() * 90)) + ' ' + (10 + Math.floor(rnd() * 90)),
+            lux
+        });
+    }
+    const U = (id, w = 800) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`;
+    const IM = {
+        liv: ['1522708323590-d24dbb6b0267', '1600210492486-724fe5c67fb0'],
+        kit: ['1556911220-e15b29be8c8f', '1556909114-f6e7ad7d3136'],
+        bed: ['1560448204-e02f11c3d0e2', '1595526114035-0d45ed16cfbf'],
+        bath: ['1584622650111-993a426fbf0a', '1552321554-5fefe8c9ef14'],
+        ext: ['1545324418-cc1a3fa10c00', '1486406146926-c627a92ad1ab', '1515263487990-61b07816b324', '1460317442991-0ec209397118'],
+        con: ['1541888946425-d81bb19240f5', '1504307651254-35680f356dfd']
+    };
+    const byId = id => P.find(p => p.id === +id), pk = (a, id) => a[id % a.length];
+    const main = p => U(p.st === 'qurilmoqda' ? pk(IM.con, p.id) : p.id % 3 === 0 ? pk(IM.ext, p.id) : pk(IM.liv, p.id));
+    const GT = ['Mehmonxona', 'Oshxona', 'Yotoqxona', 'Hammom', 'Tashqi ko‘rinish'],
+        GK = ['liv', 'kit', 'bed', 'bath', 'ext'];
+    const gal = (p, i) => U(p.st === 'qurilmoqda' ? pk(IM.con, p.id + i) : pk(IM[GK[i]], p.id + i), 1200);
+    const T = p => `${p.rooms} xonali ${p.st === 'qurilmoqda' ? 'bitmagan uy' : 'kvartira'}`;
+    const AD = p => `${p.reg}, ${p.dist}`;
+    const SL = p => ({tayyor: p.deal === 'rent' ? 'Ijara' : 'Sotuv', ipoteka: 'Ipoteka', qurilmoqda: 'Bitmagan'})[p.st];
+    const S = {
+        cur: 'usd',
+        q: '',
+        reg: 'Barchasi',
+        deal: 'all',
+        cond: 'all',
+        sort: '',
+        view: 'list',
+        n: 24,
+        fav: new Set(),
+        cmp: []
+    };
+    const sp = n => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ');
+    const fmt = p => S.cur === 'usd' ? '$' + sp(p) : sp(p * RATE) + ' so‘m';
+    const pr = p => fmt(p.price) + (p.deal === 'rent' ? ' <small>/oy</small>' : '');
+    const credit = p => p.st === 'ipoteka' ? `Ipoteka: 15% boshlang‘ich, oyiga ≈ ${fmt(p.price * .85 * 1.25 / 240)} (20 yil)` : p.st === 'qurilmoqda' ? `Rassrochka: 20% boshlang‘ich, oyiga ≈ ${fmt(p.price * .8 / 36)} (36 oy, 0%)` : '';
+    const key = p => p.deal === 'rent' ? p.price * 150 : p.price;
+
+    function filt() {
+        let r = P.filter(p => (S.reg === 'Barchasi' || p.reg === S.reg) && (S.deal === 'all' || (S.deal === 'rent' ? p.deal === 'rent' : S.deal === 'sale' ? p.deal === 'sale' && p.st === 'tayyor' : p.st === S.deal)) && (S.cond === 'all' || p.cond === S.cond) && (!S.q || norm(`${AD(p)} ${T(p)} ${p.rooms} xona ${p.cond} ${SL(p)}`).includes(norm(S.q))));
+        if (S.sort) r.sort((a, b) => S.sort === 'asc' ? key(a) - key(b) : key(b) - key(a));
+        return r
+    }
+
+    function card(p, i) {
+        const f = S.fav.has(p.id), c = S.cmp.includes(p.id);
+        return `<article class="card glass" data-a="open" data-id="${p.id}"><div class="ph"><img loading="lazy" src="${main(p)}" alt="" onerror="this.remove()"><span class="tag t1">${SL(p)} · ${p.cond === 'jihozli' ? 'Jihozli' : 'Pustoy'}</span><span class="tag t2">AI Moslik: ${p.ai}%</span><span class="tag t3">✓ Tekshirilgan</span><div class="acts"><button class="ic ${f ? 'on' : ''}" data-a="fav" data-id="${p.id}" aria-label="Sevimli">♥</button><button class="ic cm ${c ? 'on' : ''}" data-a="cmp" data-id="${p.id}" aria-label="Taqqoslash">⚖</button></div></div><div class="cb"><div class="price">${pr(p)}</div><div class="ti">${T(p)}</div><div class="ad">📍 ${AD(p)}</div><div class="sp"><span>${p.area} m²</span><span>${p.fl}/${p.tf} qavat</span><span>${p.rooms} xona</span></div></div></article>`
+    }
+
+    const io = new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target)
+        }
+    }), {rootMargin: '0px 0px 200px'});
+
+    function render() {
+        const r = filt(), g = $('#grid');
+        g.innerHTML = r.length ? r.slice(0, S.n).map(card).join('') : '<div class="empty">Hech narsa topilmadi. Filtrlarni o‘zgartiring yoki tozalang.</div>';
+        $$('.card').forEach(c => io.observe(c));
+        $('#cn').textContent = `${r.length} ta e’lon topildi`;
+        $('#more').hidden = r.length <= S.n;
+        $('#st1').textContent = P.length;
+        if (S.view !== 'list') map(r);
+        upd()
+    }
+
+    function map(r) {
+        const mk = r.slice(0, 70).map(p => `<button class="mk" style="left:${mx(p.lng)}%;top:${my(p.lat)}%" data-a="open" data-id="${p.id}">${S.cur === 'usd' ? '$' + (p.deal === 'rent' ? p.price : Math.round(p.price / 1000) + 'k') : Math.round(p.price * RATE / 1e6 * (p.deal === 'rent' ? 1000 : 1)) / (p.deal === 'rent' ? 1000 : 1) + ' mln'}</button>`).join('');
+        const lb = R.map(x => `<span class="lb" style="left:${mx(x[2])}%;top:${my(x[1])}%">${x[0]}</span>`).join('');
+        $('#mapw').innerHTML = `<svg viewBox="0 0 100 50" preserveAspectRatio="none"><polygon points="${OUT.map(q => mx(q[0]) + ',' + my(q[1])).join(' ')}"/></svg>${lb}${mk}`
+    }
+
+    function upd() {
+        $('#favN').textContent = S.fav.size;
+        $('#st2').textContent = S.cmp.length + '/3';
+        $('#dn').textContent = S.cmp.length + '/3';
+        $('#dock').classList.toggle('on', S.cmp.length > 0);
+        $('#dth').innerHTML = S.cmp.map(id => `<img src="${main(byId(id))}" alt="">`).join('')
+    }
+
+    function chips() {
+        $$('#sort button').forEach(b => b.classList.toggle('on', S.sort === b.dataset.s));
+        $$('#vw button').forEach(b => b.classList.toggle('on', S.view === b.dataset.v));
+        $$('#cur button').forEach(b => b.classList.toggle('on', S.cur === b.dataset.c));
+        $('#content').className = 'v-' + S.view
+    }
+
+    function go() {
+        S.n = 24;
+        chips();
+        render()
+    }
+
+    const ov = $('#ov'), bx = $('#bx');
+
+    function modal(h) {
+        bx.innerHTML = '<button class="x" data-a="close" aria-label="Yopish">✕</button>' + h;
+        ov.classList.add('on')
+    }
+
+    function toast(t) {
+        const e = $('#toast');
+        e.textContent = t;
+        e.classList.add('on');
+        setTimeout(() => e.classList.remove('on'), 2400)
+    }
+
+    function detail(id) {
+        const p = byId(id), cr = credit(p);
+        modal(`<div class="gal"><img id="gi" src="${gal(p, 0)}" alt=""></div><div class="tabs">${GT.map((t, i) => `<button class="chip ${i ? '' : 'on'}" data-a="gtab" data-id="${p.id}" data-i="${i}">${t}</button>`).join('')}</div>
+ <h2>${T(p)} — ${AD(p)}</h2><div class="price" style="font-size:30px;margin:4px 0">${pr(p)}</div>
+ <div class="tabs"><button class="chip on" data-a="sec" data-i="0">Umumiy</button><button class="chip" data-a="sec" data-i="1">Xizmatlar</button></div>
+ <div class="sec"><div class="kv"><div>Maydon<b>${p.area} m²</b></div><div>Xonalar<b>${p.rooms}</b></div><div>Qavat<b>${p.fl}/${p.tf}</b></div><div>Holati<b>${p.cond === 'jihozli' ? 'Jihozli (mebel, texnika)' : p.st === 'qurilmoqda' ? 'Karobka (qurilmoqda)' : 'Pustoy (jihozsiz)'}</b></div><div>Material<b>${p.mat}</b></div><div>AI moslik<b>${p.ai}%</b></div></div>
+ ${cr ? `<div class="trust">💳 ${cr}</div>` : ''}<p style="color:#cbd5e1">${p.dist} hududida ${p.fl}-qavatda joylashgan ${p.rooms} xonali xonadon. ${p.cond === 'jihozli' ? 'Mebel va maishiy texnika bilan topshiriladi.' : 'Ta’mirlash uchun tayyor, o‘z didingiz bo‘yicha jihozlaysiz.'}</p></div>
+ <div class="sec" hidden><div class="kv"><div>Lift<b>Bor</b></div><div>Balkon<b>Bor</b></div><div>Wi-Fi<b>${p.cond === 'jihozli' ? 'Bor' : 'Yo‘q'}</b></div><div>Konditsioner<b>${p.cond === 'jihozli' ? 'Bor' : 'Yo‘q'}</b></div><div>Gaz va suv<b>Markaziy</b></div><div>Avtoturargoh<b>${p.lux ? 'Yopiq' : 'Hovlida'}</b></div></div></div>
+ <div class="trust">🛡️ <b>Smart Trust — hujjatlar holati (100/100)</b><br><span style="color:var(--mut);font-size:13px">Egalik hujjati va kadastr tekshirilgan.</span></div>
+ <div class="fr"><a class="btn cta pill" href="tel:${p.ph.replace(/\s/g, '')}" style="text-decoration:none">📞 ${p.ph}</a><a class="btn pill" href="https://t.me/${p.ph.replace(/[\s]/g, '')}" style="text-decoration:none" target="_blank" rel="noopener">Telegram</a><button class="btn pill" data-a="offer">Chegirma so‘rash</button></div>
+ <div class="fr" id="of" hidden><input id="ofv" placeholder="Taklif narxi, $" inputmode="numeric"><button class="btn cta pill" data-a="sent" data-m="Taklifingiz egasiga yuborildi">Yuborish</button></div>
+ <div class="fr"><input type="datetime-local" id="vd"><button class="btn pill" data-a="sent" data-m="Ko‘rishga yozildingiz">Ko‘rishga yozilish</button></div>`)
+    }
+
+    function cmpModal() {
+        const L = S.cmp.map(byId);
+        if (L.length < 2) return toast('Kamida 2 ta uyni tanlang');
+        const best = (f, mn) => {
+            const v = L.map(f), b = mn ? Math.min(...v) : Math.max(...v);
+            return v.map(x => x === b)
+        };
+        const pb = best(p => p.price, 1), mb = best(p => p.price / p.area, 1), ab = best(p => p.ai, 0);
+        const row = (n, f, b) => `<tr><th>${n}</th>${L.map((p, i) => `<td class="${b && b[i] ? 'bs' : ''}">${f(p)}</td>`).join('')}</tr>`;
+        modal(`<h2>Taqqoslash</h2><table><tr><th></th>${L.map(p => `<th style="color:#fff">${T(p)}<br>${AD(p)}</th>`).join('')}</tr>${row('Narx', p => fmt(p.price) + (p.deal === 'rent' ? '/oy' : ''), pb)}${row('1 m² narxi', p => fmt(p.price / p.area), mb)}${row('AI moslik', p => p.ai + '%', ab)}${row('Viloyat', p => p.reg)}${row('Tuman', p => p.dist)}${row('Maydon', p => p.area + ' m²')}${row('Xonalar', p => p.rooms)}${row('Qavat', p => p.fl + '/' + p.tf)}${row('Holati', p => p.cond === 'jihozli' ? 'Jihozli' : 'Pustoy')}${row('Material', p => p.mat)}${row('To‘lov', p => credit(p) || 'To‘liq to‘lov')}</table>`)
+    }
+
+    function aiFind(t) {
+        t = norm(t);
+        let r = P.slice();
+        const rm = t.match(/(\d)\s*xona/);
+        if (rm) r = r.filter(p => p.rooms === +rm[1]);
+        R.forEach(x => {
+            if (t.includes(norm(x[0]).split(' ')[0])) r = r.filter(p => p.reg === x[0]);
+            x[4].forEach(d => {
+                if (d.length > 5 && t.includes(norm(d))) r = r.filter(p => p.dist === d)
+            })
+        });
+        const nm = t.match(/\$?\s*(\d[\d\s]{2,})\s*(\$|dan)/);
+        if (nm) {
+            const n = +nm[1].replace(/\s/g, '');
+            r = r.filter(p => p.deal === 'sale' && p.price <= n)
+        }
+        if (/ijara/.test(t)) r = r.filter(p => p.deal === 'rent');
+        if (/ipoteka|kredit/.test(t)) r = r.filter(p => p.st === 'ipoteka');
+        if (/bitmagan|qurilish/.test(t)) r = r.filter(p => p.st === 'qurilmoqda');
+        if (/pustoy/.test(t)) r = r.filter(p => p.cond === 'pustoy'); else if (/jihozli/.test(t)) r = r.filter(p => p.cond === 'jihozli');
+        if (/moslik/.test(t)) r.sort((a, b) => b.ai - a.ai); else if (/qimmat/.test(t)) r.sort((a, b) => key(b) - key(a)); else if (/arzon/.test(t) || nm) r.sort((a, b) => key(a) - key(b));
+        return r.slice(0, 4)
+    }
+
+    function aiModal() {
+        modal(`<h2>✨ UyTop AI Yordamchi</h2><div class="tabs">${['Eng arzon uy qaysi?', 'Samarqandda 3 xona', '$30 000 dan arzon', 'Ipoteka pustoy kvartira', 'Eng yaxshi AI moslik'].map(t => `<button class="chip" data-a="ask" data-m="${t}" style="background:rgba(255,255,255,.1)">${t}</button>`).join('')}</div><div id="chat"><div class="msg">Salom! Qanday uy qidiryapsiz? Viloyat, xona soni, narx yoki to‘lov turini yozing.</div></div><div class="fr"><input id="aq" style="flex:1" placeholder="Masalan: Buxoroda 2 xona jihozli"><button class="btn cta pill" data-a="ask">Yuborish</button></div>`)
+    }
+
+    function ask(t) {
+        const c = $('#chat');
+        c.insertAdjacentHTML('beforeend', `<div class="msg u">${t.replace(/</g, '&lt;')}</div>`);
+        const r = aiFind(t);
+        c.insertAdjacentHTML('beforeend', r.length ? `<div class="msg">${r.length} ta mos uy topdim:</div>` + r.map(p => `<div class="mini" data-a="open" data-id="${p.id}"><img src="${main(p)}" alt=""><div><b>${T(p)} · ${AD(p)}</b><br><span style="color:var(--ac)">${pr(p)}</span> · ${p.cond === 'jihozli' ? 'Jihozli' : 'Pustoy'} · AI ${p.ai}%</div></div>`).join('') : '<div class="msg">Mos uy topilmadi. So‘rovni soddalashtiring.</div>');
+        c.scrollTop = c.scrollHeight
+    }
+
+    function postModal() {
+        modal(`<h2>E'lon joylash</h2><div class="f2"><select id="pd"><option value="sale">Sotib olish</option><option value="rent">Ijara</option><option value="ipoteka">Kredit / Ipoteka</option><option value="qurilmoqda">Bitmagan uy</option></select><select id="pr">${R.map((x, i) => `<option value="${i}">${x[0]}</option>`).join('')}</select><input id="pdi" placeholder="Tuman"><input id="pro" type="number" min="1" max="6" placeholder="Xonalar soni"><input id="par" type="number" placeholder="Maydon, m²"><input id="ppr" type="number" placeholder="Narx, $"><select id="pc"><option value="jihozli">Jihozli</option><option value="pustoy">Pustoy</option></select><input id="pph" placeholder="+998 ..."></div><div class="fr"><button class="btn cta pill" data-a="add">E'lonni joylash</button></div>`)
+    }
+
+    const A = {
+        close() {
+            ov.classList.remove('on')
+        }, open(id) {
+            detail(id)
+        },
+        fav(id) {
+            S.fav.has(id) ? S.fav.delete(id) : S.fav.add(id);
+            render()
+        },
+        cmp(id) {
+            const i = S.cmp.indexOf(id);
+            if (i > -1) S.cmp.splice(i, 1); else if (S.cmp.length < 3) S.cmp.push(id); else toast('Eng ko‘pi bilan 3 ta uyni taqqoslash mumkin');
+            render()
+        },
+        more() {
+            S.n += 24;
+            render()
+        },
+        clr() {
+            S.cmp = [];
+            render()
+        }, cmpgo: cmpModal, ai: aiModal, post: postModal,
+        favs() {
+            const L = P.filter(p => S.fav.has(p.id));
+            modal('<h2>Sevimlilar</h2>' + (L.length ? L.map(p => `<div class="mini" data-a="open" data-id="${p.id}"><img src="${main(p)}" alt=""><div><b>${T(p)} · ${AD(p)}</b><br><span style="color:var(--ac)">${pr(p)}</span></div></div>`).join('') : '<p style="color:var(--mut);margin-top:10px">Hali sevimli uy yo‘q. Kartadagi ♥ tugmasini bosing.</p>'))
+        },
+        gtab(id, t) {
+            $('#gi').src = gal(byId(id), +t.dataset.i);
+            $$('[data-a=gtab]').forEach(b => b.classList.toggle('on', b === t))
+        },
+        sec(_, t) {
+            $$('.sec').forEach((s, i) => s.hidden = i !== +t.dataset.i);
+            $$('[data-a=sec]').forEach(b => b.classList.toggle('on', b === t))
+        },
+        offer() {
+            $('#of').hidden = false
+        }, sent(_, t) {
+            toast(t.dataset.m)
+        },
+        ask(_, t) {
+            const i = $('#aq'), v = t.dataset.m || i.value.trim();
+            if (!v) return;
+            i.value = '';
+            ask(v)
+        },
+        add() {
+            const g = id => $('#' + id).value, [reg, la, ln, m] = R[+g('pr')], d = g('pd'),
+                st = d === 'rent' || d === 'sale' ? 'tayyor' : d, rooms = +g('pro') || 2,
+                area = +g('par') || rooms * 30, price = +g('ppr');
+            if (!price) return toast('Narxni kiriting');
+            const fl = 3;
+            P.unshift({
+                id: P.length + 1000,
+                reg,
+                ri: +g('pr'),
+                dist: g('pdi') || 'Markaz',
+                deal: d === 'rent' ? 'rent' : 'sale',
+                st,
+                cond: g('pc'),
+                rooms,
+                area,
+                fl,
+                tf: 9,
+                price,
+                lat: la,
+                lng: ln,
+                ai: 90,
+                mat: 'G‘isht',
+                ph: g('pph') || '+998 90 000 00 00',
+                lux: false
+            });
+            A.close();
+            S.sort = '';
+            S.reg = 'Barchasi';
+            S.deal = 'all';
+            go();
+            toast('E’lon joylandi')
+        }
+    };
+    document.addEventListener('click', e => {
+        const t = e.target.closest('[data-a]');
+        if (!t) return;
+        e.preventDefault();
+        A[t.dataset.a]?.(+t.dataset.id || t.dataset.id, t)
+    });
+    ov.addEventListener('click', e => {
+        if (e.target === ov) A.close()
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') A.close();
+        if (e.key === 'Enter' && e.target.id === 'aq') A.ask(0, e.target)
+    });
+    $('#q').addEventListener('input', e => {
+        S.q = e.target.value;
+        S.n = 24;
+        render()
+    });
+    $('#sort').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        S.sort = S.sort === b.dataset.s ? '' : b.dataset.s;
+        go()
+    });
+    $('#vw').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        S.view = b.dataset.v;
+        go()
+    });
+    $('#cur').addEventListener('click', e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        S.cur = b.dataset.c;
+        go()
+    });
+    const hi = $('#hi'), hb = $('#hbg'), hd = $('#hd');
+
+    function sc() {
+        const y = scrollY, p = Math.min(y / (innerHeight * .7), 1);
+        hi.style.transform = `translateY(${y * .14}px)`;
+        hi.style.opacity = Math.max(0, 1 - p * 1.1);
+        hb.style.transform = `translateY(${y * .1}px) scale(${1 + p * .05})`;
+        hd.classList.toggle('sc', y > 40)
+    }
+
+    addEventListener('scroll', () => requestAnimationFrame(sc), {passive: true});
+    sc();
+    go();
+</script>
+</body>
+</html>
